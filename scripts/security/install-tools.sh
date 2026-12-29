@@ -27,13 +27,17 @@ case "${1:-}" in
     tar -xzf "$archive" -C "$RUNNER_TEMP/gitleaks-bin" gitleaks
     echo "$RUNNER_TEMP/gitleaks-bin" >> "$GITHUB_PATH"
     ;;
-  sca)
+  trivy)
     mkdir -p "$RUNNER_TEMP/sca-bin"
     curl --fail --silent --show-error --location --retry 3 \
       https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz \
       --output "$RUNNER_TEMP/trivy.tar.gz"
     printf '%s  %s\n' 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6' "$RUNNER_TEMP/trivy.tar.gz" | sha256sum --check --status
     tar -xzf "$RUNNER_TEMP/trivy.tar.gz" -C "$RUNNER_TEMP/sca-bin" trivy
+    echo "$RUNNER_TEMP/sca-bin" >> "$GITHUB_PATH"
+    ;;
+  sca)
+    bash "${BASH_SOURCE[0]}" trivy
     curl --fail --silent --show-error --location --retry 3 \
       https://github.com/anchore/syft/releases/download/v1.58.0/syft_1.58.0_linux_amd64.tar.gz \
       --output "$RUNNER_TEMP/syft.tar.gz"
@@ -45,5 +49,5 @@ case "${1:-}" in
     echo "$RUNNER_TEMP/sca-bin" >> "$GITHUB_PATH"
     echo "$RUNNER_TEMP/sca-python/bin" >> "$GITHUB_PATH"
     ;;
-  *) echo 'Usage: bash scripts/security/install-tools.sh semgrep|gitleaks|sca'  >&2; exit 2 ;;
+  *) echo 'Usage: bash scripts/security/install-tools.sh semgrep|gitleaks|trivy|sca'  >&2; exit 2 ;;
 esac

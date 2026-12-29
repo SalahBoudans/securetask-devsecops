@@ -238,8 +238,10 @@ affaiblissement du blocage.
 ## Rapports et intégration CI
 
 Le job **SCA and SBOM (G04)** dépend de **Build and test** et réutilise le JAR de
-cette même exécution. Le job producteur ajoute l'arbre JSON et le digest au même
-artefact CI non approuvé. Le téléchargement utilise son nom fourni par le job
+cette même exécution. Le job producteur ajoute l’arbre JSON, le digest et le rapport Maven
+`trivy-fs.json` au même artefact CI non approuvé. Ce scan est exécuté après la
+résolution Maven, sur le runner qui possède les POM nécessaires ; le consommateur
+réutilise et revalide le rapport avec `--reuse-maven-report`. Le téléchargement utilise son nom fourni par le job
 producteur, sans token explicite, autre dépôt ou autre run.
 
 Nouvelle action : [actions/download-artifact v8.0.2](https://github.com/actions/download-artifact/releases/tag/v8.0.2),
@@ -301,3 +303,56 @@ ne garantit à lui seul l'absence de vulnérabilités.
 Le SBOM du JAR satisfait le périmètre minimal demandé et cette phase est complète
 localement sans attendre une image Docker. Il ne doit pas être présenté comme
 l'inventaire d'une future image ou de son système d'exploitation.
+
+## Correctif de l'échec distant du run 52591016741
+
+Diagnostic du commit `6d4b96f`, job `162732527951` : les logs GitHub ont été lus
+avec `gh run view 52591016741 --job 162732527951 --log`. Les rapports téléchargés
+contiennent les analyses JAR/SBOM (71 paquets chacune, 0 CVE), les mêmes versions
+d'outils et de bases que localement, mais aucun `trivy-fs.json`. Le script avait
+capturé l'échec du scan Maven, poursuivi les autres analyses, puis émis une erreur
+générique ; les logs natifs temporaires étaient supprimés. Le statut HTTP exact
+de la commande distante ne peut donc pas être établi à partir de ces artefacts.
+
+La différence d'environnement a été reproduite sans modifier le cache du poste :
+un `settings.xml` global temporaire, sélectionné via `MAVEN_HOME`, pointe vers un
+dépôt Maven vide. Avec ce dépôt, la même commande `trivy fs` échoue (code 1) sur
+Maven Central : **HTTP 429 Too Many Requests**, résolution du BOM
+`org.springframework.data:spring-data-bom:2026.1.1`, `Retry-After: 1800`.
+Avec le dépôt alimenté par Maven, elle réussit et recense 79 paquets. Ce 429 est
+une observation de la reproduction, pas une ligne récupérée du log distant perdu.
+La documentation officielle [Trivy Java](https://trivy.dev/docs/latest/guide/coverage/language/java/)
+explique la résolution depuis le dépôt local puis les dépôts distants.
+
+Cause de configuration corrigée : les jobs GitHub ont des systèmes de fichiers
+isolés. Le cache POM alimenté par Maven dans **Build and test** n'existait pas dans
+**SCA and SBOM (G04)** ; le scan dépendait donc d'une nouvelle résolution distante.
+Un succès sur le poste avec cache ne validait pas cette dépendance au réseau.
+
+Correction :
+
+- **Build and test** installe seulement Trivy avec l'empreinte existante, puis
+  exécute `python3 scripts/security/sca.py --maven-only` après la résolution Maven.
+- Le rapport `trivy-fs.json` est transféré avec le JAR, son digest et l'arbre dans
+  l'artefact du même run. Aucun cache Maven complet, paramètre ou secret n'est transféré.
+- Le consommateur utilise `--reuse-maven-report` : il valide le schéma et la
+  couverture Maven du rapport transféré, sans relancer sa résolution distante.
+- La validation finale G04 contrôle toujours les trois rapports, toutes les
+  dépendances runtime attendues, le JAR et le SBOM. Aucun critère n'est assoupli.
+- Les imports CycloneDX sont différés : le producteur Maven seul ne nécessite
+  ni Syft ni dépendance Python supplémentaire.
+- Les erreurs indiquent désormais une étape fixe et le code de retour/timeout.
+  Le marqueur 429 produit un message fixe de limitation Maven ; aucun contenu de
+  log, URL, commande dynamique, extrait ou secret n'est affiché.
+  Une commande obligatoire en erreur interrompt la chaîne avec le code 2.
+
+Sept tests de non-régression complètent les 17 tests précédents : réutilisation
+sans commande réseau, refus d'un rapport absent ou incomplet, diagnostic de
+commande et timeout, raison 429 expurgée, conservation du code 2 en CLI.
+
+Validation du correctif : **24 tests de sécurité réussis** ; YAML et scripts Bash
+validés. `./mvnw -B clean verify` : **BUILD SUCCESS, 21 tests sans échec/erreur/ignoré**.
+Le scénario réel producteur puis consommateur avec dépôt Maven vide réussit :
+**G04 pass**, 114 dépendances Maven, 70 bibliothèques embarquées, 72 composants
+SBOM, 0 CVE ; couverture des scans 79/71/71. Le contrôle de publication réussit. La confirmation sur un
+nouveau run GitHub nécessite un push autorisé ; aucun run n'a été relancé ici.

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Analyse the same built JAR, validate coverage, and apply G04 without filtering CVEs."""
 import argparse
+from contextlib import contextmanager
 import hashlib
 from io import BytesIO
 import json
@@ -12,10 +13,6 @@ import tempfile
 from urllib.parse import unquote
 from zipfile import BadZipFile, ZipFile
 
-import jsonschema
-from referencing import Registry, Resource
-from referencing.exceptions import Unresolvable
-from referencing.jsonschema import DRAFT7
 from sca_gate import decide, packages, vulnerabilities
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -36,10 +33,70 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+class ScaFailure(Exception):
+    """Contains only fixed stage labels and numeric return codes, never tool output."""
+
+
+@contextmanager
+def stage(name):
+    try:
+        yield
+    except ScaFailure:
+        raise
+    except (OSError, ValueError, KeyError, TypeError, BadZipFile, StopIteration,
+            subprocess.SubprocessError) as error:
+        raise ScaFailure(f'{name}: {type(error).__name__}; raw diagnostic withheld') from None
+
+
 def command(args, log, env=None):
-    with log.open('w') as stream:
-        subprocess.run(args, cwd=ROOT, env=env, stdout=stream, stderr=subprocess.STDOUT,
-                       timeout=900, check=True)
+    with stage(log.stem):
+        with log.open('w') as stream:
+            try:
+                subprocess.run(args, cwd=ROOT, env=env, stdout=stream, stderr=subprocess.STDOUT,
+                               timeout=900, check=True)
+            except subprocess.CalledProcessError as error:
+                reason = ''
+                if log.stem == 'maven' and '429 Too Many Requests' in log.read_text(errors='replace'):
+                    reason = '; Maven repository rate limited (HTTP 429)'
+                raise ScaFailure(f'{log.stem}: command exited {error.returncode}{reason}; raw diagnostic withheld') from None
+            except subprocess.TimeoutExpired:
+                raise ScaFailure(f'{log.stem}: command timeout; raw diagnostic withheld') from None
+
+
+def trivy_args():
+    return ['--pkg-types', 'library', '--scanners', 'vuln', '--list-all-pkgs',
+            '--ignorefile=', '--ignore-unfixed=false', '--severity',
+            'UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL', '--exit-code', '0', '--format', 'json', '--timeout', '10m']
+
+
+def validate_maven_report():
+    with stage('Maven report coverage'):
+        nodes = tree_inventory(read(OUT / 'dependency-tree.json'))
+        runtime = {(n['name'], n['version']) for n in nodes if n['scope'] in ('compile', 'runtime')}
+        found = packages(read(OUT / 'trivy-fs.json'), 'pom')
+        if not runtime or not runtime <= set(found):
+            raise ValueError('Incomplete Maven scan')
+
+
+def scan_maven():
+    """Run after Maven resolution on the producing runner, or locally with a warm cache."""
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / 'trivy-fs.json').unlink(missing_ok=True)
+    with stage('Trivy Maven version'):
+        result = subprocess.run(['trivy', '--version'], capture_output=True, text=True, check=True)
+        if result.stdout.splitlines()[0].strip() != 'Version: 0.77.0':
+            raise ValueError('Wrong scanner version')
+    with tempfile.TemporaryDirectory(prefix='securetask-maven-scan-') as tmp:
+        command(['trivy', 'fs'] + trivy_args() + ['--skip-dirs', 'target', '--skip-dirs', '.git',
+                '--output', str(OUT / 'trivy-fs.json'), '.'], Path(tmp) / 'maven.log')
+    validate_maven_report()
+
+
+def prepare_maven_report(reuse_report):
+    if reuse_report:
+        validate_maven_report()
+    else:
+        scan_maven()
 
 
 def tree_inventory(tree):
@@ -89,6 +146,11 @@ def jar_inventory(tree, nodes):
 
 
 def validate_sbom(bom):
+    # The Maven-only producer needs no CycloneDX validation dependencies.
+    import jsonschema
+    from referencing import Registry, Resource
+    from referencing.exceptions import Unresolvable
+    from referencing.jsonschema import DRAFT7
     for entry in read(SCHEMA / 'upstream.json')['files']:
         if digest(SCHEMA / entry['name']) != entry['sha256']:
             raise ValueError('Schema integrity mismatch')
@@ -100,7 +162,10 @@ def validate_sbom(bom):
         document = read(SCHEMA / name)
         registry = registry.with_resource(document['$id'],
             Resource.from_contents(document, default_specification=DRAFT7))
-    jsonschema.Draft7Validator(schema, registry=registry).validate(bom)
+    try:
+        jsonschema.Draft7Validator(schema, registry=registry).validate(bom)
+    except (jsonschema.ValidationError, Unresolvable):
+        raise ScaFailure('CycloneDX schema validation failed; raw diagnostic withheld') from None
     if bom.get('bomFormat') != 'CycloneDX' or bom.get('specVersion') != '1.6' or not bom.get('components'):
         raise ValueError('Empty or unsupported SBOM')
 
@@ -186,11 +251,12 @@ def validate_all():
     return summary
 
 
-def scan():
+def scan(reuse_maven_report=False):
     OUT.mkdir(parents=True, exist_ok=True)
-    # Preserve only the tree transferred from the producing build job.
+    # Preserve the tree and, in CI, the Maven scan transferred from the producer.
+    preserved = {'dependency-tree.json', 'trivy-fs.json'} if reuse_maven_report else {'dependency-tree.json'}
     for file in OUT.iterdir():
-        if file.is_file() and file.name != 'dependency-tree.json':
+        if file.is_file() and file.name not in preserved:
             file.unlink()
     for tool, args, version in [('trivy', ['--version'], 'Version: 0.77.0'), ('syft', ['version', '-o', 'json'], '1.58.0')]:
         result = subprocess.run([tool] + args, capture_output=True, text=True, check=True)
@@ -202,19 +268,12 @@ def scan():
         raise ValueError('JAR digest mismatch')
     tree = read(OUT / 'dependency-tree.json'); nodes = tree_inventory(tree)
     inventory = jar_inventory(tree, nodes)
-    common = ['--pkg-types', 'library', '--scanners', 'vuln', '--list-all-pkgs',
-              '--ignorefile=', '--ignore-unfixed=false', '--severity', 'UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL', '--exit-code', '0', '--format', 'json', '--timeout', '10m']
-    failures = []
+    prepare_maven_report(reuse_maven_report)
+    common = trivy_args()
     with tempfile.TemporaryDirectory(prefix='securetask-sca-') as tmp:
         temp = Path(tmp); isolated = temp / 'jar'; isolated.mkdir(); shutil.copy2(JAR, isolated / JAR.name)
-        commands = [(['trivy', 'fs'] + common + ['--skip-dirs', 'target', '--skip-dirs', '.git',
-                     '--output', str(OUT / 'trivy-fs.json'), '.'], 'maven'),
-                    (['trivy', 'rootfs'] + common + ['--output', str(OUT / 'trivy-jar.json'), str(isolated)], 'jar')]
-        for args, label in commands:
-            try:
-                command(args, temp / (label + '.log'))
-            except subprocess.SubprocessError:
-                failures.append(label)
+        command(['trivy', 'rootfs'] + common + ['--output', str(OUT / 'trivy-jar.json'), str(isolated)],
+                temp / 'jar.log')
         env = dict(os.environ, SYFT_CHECK_FOR_APP_UPDATE='false')
         command(['syft', 'scan', 'file:' + str(JAR), '-o',
                  'cyclonedx-json@1.6=' + str(OUT / 'sbom.syft.raw.cdx.json')], temp / 'syft.log', env)
@@ -226,9 +285,8 @@ def scan():
         # Freeze scanner/database metadata used in this run, without publishing private logs.
         result = subprocess.run(['trivy', '--version', '--format', 'json'], capture_output=True, text=True, check=True)
         write(OUT / 'tool-versions.json', {'trivy': json.loads(result.stdout), 'syft': '1.58.0'})
-    if failures:
-        raise ValueError('Mandatory scan failed')
-    result = validate_all()
+    with stage('G04 integrity and coverage validation'):
+        result = validate_all()
     print(json.dumps(result, indent=2))
     return 0 if result['status'] == 'pass' else 1
 
@@ -257,15 +315,23 @@ def publishable():
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--verify-publishable', action='store_true')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--verify-publishable', action='store_true')
+    modes.add_argument('--maven-only', action='store_true')
+    modes.add_argument('--reuse-maven-report', action='store_true')
     args = parser.parse_args()
     try:
-        if args.verify_publishable:
-            publishable(); return 0
-        return scan()
-    except (OSError, ValueError, KeyError, TypeError, BadZipFile, StopIteration,
-            subprocess.SubprocessError, jsonschema.ValidationError, Unresolvable):
-        print('G04 failed: tool, integrity, coverage or report validation error. No success is inferred.')
+        with stage('SCA setup and input validation'):
+            if args.verify_publishable:
+                with stage('Report publication validation'):
+                    publishable()
+                return 0
+            if args.maven_only:
+                scan_maven()
+                return 0
+            return scan(reuse_maven_report=args.reuse_maven_report)
+    except ScaFailure as error:
+        print(f'G04 failed at {error}. No success is inferred.')
         return 2
 
 
