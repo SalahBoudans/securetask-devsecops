@@ -11,7 +11,7 @@
 | Version | 1.0 — 29 décembre 2026 |
 | Objectif interne | MVP conforme, testé et documenté le 30 décembre 2026 au soir |
 | Livraison | 31 décembre 2026 |
-| État | Phase 2 validée localement ; CI initiale de phase 3 implémentée et validée localement, exécution GitHub et autres contrôles à réaliser |
+| État | Application validée ; CI initiale opérationnelle selon le mainteneur ; SAST/secrets validés localement, nouveaux jobs GitHub et expérimentations à confirmer |
 
 > Ce document est le guide de travail commun de l'équipe. Il consolide les choix techniques, les exigences du professeur, la répartition et les critères de validation. Cocher une tâche uniquement après son exécution et la collecte de sa preuve. Les résultats attendus ne sont pas des résultats expérimentaux déjà obtenus.
 
@@ -569,14 +569,14 @@ Plan accéléré, à adapter à l'heure réelle, aux ressources CI et à la disp
 
 - [x] Créer ci.yml pour PR et push, checkout, setup Java, Maven, tests et JAR (fichier validé localement ; exécution GitHub à confirmer).
 - [ ] Examiner les logs de chaque étape, archiver les rapports.
-- [ ] Installer/exécuter Semgrep localement, identifier ses règles, examiner résultats et faux positifs ; intégrer à CI (G03).
-- [ ] Installer/exécuter Gitleaks localement sur dépôt/historique, vérifier masquage ; intégrer à CI (G02).
+- [x] Configurer/exécuter Semgrep CE 1.190.0 localement, versionner et documenter les règles, examiner le résultat nul ; intégrer le job SAST/G03 (validation GitHub restante).
+- [x] Configurer/exécuter Gitleaks 8.30.1 sur fichiers et historique, générer/vérifier les rapports normalisés sans champs sensibles ; intégrer le job G02 (validation GitHub restante).
 - [x] Configurer le build/test bloquant G01 sans `continue-on-error` ; échec de test en CI à démontrer sur GitHub.
 - [ ] Ajouter l’agrégateur ci-gate lorsque les autres contrôles obligatoires seront intégrés.
 - [x] Configurer les permissions minimales et les actions officielles par SHA vérifiés ; documenter les risques PR, secrets et limites.
 - [ ] Configurer la revue et la protection distante de main après autorisation ; conserver les captures de configuration.
 
-**Périmètre de cette intervention :** CI initiale et durcissement uniquement ; Semgrep et Gitleaks de la conception globale de phase 3 sont reportés à une intervention ultérieure conformément au périmètre demandé.
+**Mise à jour — intervention appelée « phase 4 SAST/secrets » le 29 décembre 2026 :** les deux outils déjà installés ont été configurés et exécutés localement. Semgrep : 27 règles, 13 fichiers de production, 0 résultat et 0 erreur. Gitleaks : fichiers et historique complet accessible (5 commits), 0 détection. Les gates G02/G03 et l’archivage des JSON normalisés vérifiés sont configurés dans deux jobs indépendants. Huit tests des scripts de sécurité et les 21 tests Maven passent. Voir [la politique, les commandes et les limites](SAST_et_Secret_Scanning.md). Les premiers runs GitHub et les expérimentations S01/S02 restent à effectuer. La phase 4 SCA/SBOM ci-dessous conserve sa numérotation de conception et reste hors périmètre.
 
 **Validation locale observée le 29 décembre 2026 sur `feature/ci-pipeline` :** YAML parsé avec PyYAML 6.0.1, références SHA et entrées vérifiées depuis les dépôts officiels ; `./mvnw -B clean verify` en **BUILD SUCCESS**, 21 tests sans échec/erreur/ignoré ; JAR et 3 rapports JUnit XML présents. Voir [CI et durcissement](CI_Pipeline_et_Durcissement.md) pour les références, limites et validations GitHub restantes. Aucun run GitHub ni paramètre distant modifié.
 

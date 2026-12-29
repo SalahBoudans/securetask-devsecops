@@ -3,15 +3,17 @@
 ## Périmètre et fonctionnement
 
 Le workflow [ci.yml](../.github/workflows/ci.yml) implémente le build et les tests
-applicatifs de la phase 3. Les scans de sécurité, Docker, SBOM, provenance et
-livraison sont réservés aux phases suivantes. Aucun déploiement n'est effectué.
+applicatifs de la phase 3, complétés par les jobs SAST/secrets de la phase 4
+(voir [la politique et les résultats](SAST_et_Secret_Scanning.md)). Docker, SCA,
+SBOM, provenance et livraison restent réservés aux phases suivantes. Aucun
+déploiement n’est effectué.
 
 - `push` sur toutes les branches (`'**'`), dont `main`, `feature/*`, `fix/*` et
   `lab/*`. Les tags ne déclenchent pas ce workflow.
 - `pull_request` vers `main` : événements GitHub par défaut `opened`,
   `synchronize` et `reopened`. Le checkout par défaut teste le commit de fusion
   de la PR fourni par GitHub, sans forcer la branche du contributeur.
-- Un job `build-test`, nommé **Build and test**, sur un runner GitHub hébergé
+- Le job `build-test`, nommé **Build and test**, sur un runner GitHub hébergé
   `ubuntu-24.04`, prépare Temurin Java 21 puis exécute `./mvnw -B clean verify`.
 - Le wrapper existant fixe Maven 3.10.2. Le POM conserve Spring Boot 4.2.1.
 - Le job vérifie ensuite la présence du JAR non vide et d'au moins un rapport
@@ -98,7 +100,13 @@ Java 21 peuvent évoluer : la reproductibilité binaire exacte n'est pas garanti
 - **Fail Closed :** échec Maven, sortie attendue absente ou échec d'upload
   obligatoire font échouer le job ; le JAR n'est archivé qu'après succès.
 
-## Protection future de main — intervention distante à autoriser
+## Protection de main — mises à jour distantes à autoriser
+
+Selon l’état communiqué par le mainteneur lors de la phase 4, `main` est désormais
+protégée avec **Build and test** obligatoire. Cet état n’a pas été modifié ni
+revérifié à distance pendant cette intervention. Les recommandations ci-dessous
+restent une référence de durcissement ; les checks **SAST (G03)** et
+**Secret scan (G02)** devront être ajoutés après validation réelle et autorisation.
 
 Aucun paramètre GitHub n'a été modifié. Après les premiers runs, un mainteneur
 pourra, avec autorisation et selon les possibilités du dépôt/plan :

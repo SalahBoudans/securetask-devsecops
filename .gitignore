@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Local security scan outputs (only sanitized files may be archived in CI) ###
+/reports/security/
