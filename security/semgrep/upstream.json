@@ -1,0 +1,198 @@
+{
+  "repository": "https://github.com/semgrep/semgrep-rules",
+  "commit": "bcee624f7732fd29d7fea9a3256a4aa9d3a9bbe3",
+  "files": [
+    {
+      "path": "security/semgrep/rules/java/lang/security/audit/sqli/jpa-sqli.yaml",
+      "upstream_path": "java/lang/security/audit/sqli/jpa-sqli.yaml",
+      "sha256": "c2b27cad4c894dd1cf005a829626af627d6fd08bd2bbcb7997e98e44a783eacd",
+      "rule_ids": [
+        "jpa-sqli"
+      ]
+    },
+    {
+      "path": "security/semgrep/rules/java/lang/security/audit/sqli/jdbc-sqli.yaml",
+      "upstream_path": "java/lang/security/audit/sqli/jdbc-sqli.yaml",
+      "sha256": "37ace89ff03ccf9384e0187f6b03a53e97838d902f8b3ca14e1223bd279956b5",
+      "rule_ids": [
+        "jdbc-sqli"
+      ]
+    },
+    {
+      "path": "security/semgrep/rules/java/lang/security/audit/sqli/hibernate-sqli.yaml",
+      "upstream_path": "java/lang/security/audit/sqli/hibernate-sqli.yaml",
+      "sha256": "60d8edf2ea1fa71b93b2edf47cdf0923cbdcaa62cf64a6ff6a4762c0bf8d6f98",
+      "rule_ids": [
+        "hibernate-sqli"
+      ]
+    },
+    {
+      "path": "security/semgrep/rules/java/spring/security/audit/spring-sqli.yaml",
+      "upstream_path": "java/spring/security/audit/spring-sqli.yaml",
+      "sha256": "a9ca00f9da5ac1a61999aecbc292186ece80ac541bf9585915096fdfe62daa7c",
+      "rule_ids": [
+        "spring-sqli"
+      ]
+    },
+    {
+      "path": "security/semgrep/rules/java/spring/security/injection/tainted-sql-string.yaml",
+      "upstream_path": "java/spring/security/injection/tainted-sql-string.yaml",
+      "sha256": "9493c98155f1a2b6e625eaa723f15dbe52e32cedfb8d96cbb836d1e36b11f0ce",
+      "rule_ids": [
+        "tainted-sql-string"
+      ]
+    },
+    {
+      "path": "security/semgrep/rules/java/lang/security/audit/command-injection-formatted-runtime-call.yaml",
+      "upstream_path": "java/lang/security/audit/command-injection-formatted-runtime-call.yaml",
+      "sha256": "037e19135b85497cded2509ddcf19572b3717b99f185c9c2db06dd50a6a6cc5d",
+      "rule_ids": [
+        "command-injection-formatted-runtime-call"
+      ]
+    },
+    {
+      "path": "security/semgrep/rules/java/spring/security/injection/tainted-system-command.yaml",
+      "upstream_path": "java/spring/security/injection/tainted-system-command.yaml",
+      "sha256": "de12d7ac6167039ca2acce0ed860694fbeb3c4904112170cfb9f1644d6200d98",
+      "rule_ids": [
+        "tainted-system-command"
+      ]
+    },
+    {
+      "path": "security/semgrep/rules/java/spring/security/injection/tainted-file-path.yaml",
+      "upstream_path": "java/spring/security/injection/tainted-file-path.yaml",
+      "sha256": "3c724b2467238c355d41f9ba61097481f535e12f923b12a83664df1ca8994bee",
+      "rule_ids": [
+        "tainted-file-path"
+      ]
+    },
+    {
+      "path": "security/semgrep/rules/java/spring/security/injection/tainted-url-host.yaml",
+      "upstream_path": "java/spring/security/injection/tainted-url-host.yaml",
+      "sha256": "56e7b17126fd37b46930ca896a3bae6237c9efb3f0fd819ab851579897b4f348",
+      "rule_ids": [
+        "tainted-url-host"
+      ]
+    },
+    {
+      "path": "security/semgrep/rules/java/spring/security/injection/tainted-html-string.yaml",
+      "upstream_path": "java/spring/security/injection/tainted-html-string.yaml",
+      "sha256": "a67e870fcd909505422fcb543d9a37616834b55a0ae9c64a9996d16a90a2dfb4",
+      "rule_ids": [
+        "tainted-html-string"
+      ]
+    },
+    {
+      "path": "security/semgrep/rules/java/lang/security/audit/xxe/documentbuilderfactory-disallow-doctype-decl-missing.yaml",
+      "upstream_path": "java/lang/security/audit/xxe/documentbuilderfactory-disallow-doctype-decl-missing.yaml",
+      "sha256": "b5cb9252ae64f8c45cd58b320a252d8348ba56d5b80b6080541525b63640d2a8",
+      "rule_ids": [
+        "documentbuilderfactory-disallow-doctype-decl-missing"
+      ]
+    },
+    {
+      "path": "security/semgrep/rules/java/lang/security/xmlinputfactory-possible-xxe.yaml",
+      "upstream_path": "java/lang/security/xmlinputfactory-possible-xxe.yaml",
+      "sha256": "7c370eb3ba6bb3977e68b2fb0d6bd4e92187d8a17c71f0f4750c36f5d4ef884f",
+      "rule_ids": [
+        "xmlinputfactory-possible-xxe"
+      ]
+    },
+    {
+      "path": "security/semgrep/rules/java/lang/security/audit/object-deserialization.yaml",
+      "upstream_path": "java/lang/security/audit/object-deserialization.yaml",
+      "sha256": "cac2bdf142dba24319c1ef2a8c3406d937d909cd015a32c10851cecc97fa511c",
+      "rule_ids": [
+        "object-deserialization"
+      ]
+    },
+    {
+      "path": "security/semgrep/rules/java/lang/security/jackson-unsafe-deserialization.yaml",
+      "upstream_path": "java/lang/security/jackson-unsafe-deserialization.yaml",
+      "sha256": "a84428cbbcc4e4761f382e959cc4fe761ebeb2c27ce251b457bf46253e35bd72",
+      "rule_ids": [
+        "jackson-unsafe-deserialization"
+      ]
+    },
+    {
+      "path": "security/semgrep/rules/java/lang/security/audit/crypto/use-of-md5.yaml",
+      "upstream_path": "java/lang/security/audit/crypto/use-of-md5.yaml",
+      "sha256": "2b845f458a59e9138538b81b8d455debe9680e338f18e081a771530e98fb6a3f",
+      "rule_ids": [
+        "use-of-md5"
+      ]
+    },
+    {
+      "path": "security/semgrep/rules/java/lang/security/audit/crypto/use-of-sha1.yaml",
+      "upstream_path": "java/lang/security/audit/crypto/use-of-sha1.yaml",
+      "sha256": "323fd958ae24a61e901b8ed96a45de4d4fb0eedbe5e1b16f9b587bf8018177b6",
+      "rule_ids": [
+        "use-of-sha1"
+      ]
+    },
+    {
+      "path": "security/semgrep/rules/java/lang/security/audit/crypto/use-of-aes-ecb.yaml",
+      "upstream_path": "java/lang/security/audit/crypto/use-of-aes-ecb.yaml",
+      "sha256": "8091f196ba58f485a7ce050f94ef3ec019e1a4cf5943a1044bdeef0b35d5f4cf",
+      "rule_ids": [
+        "use-of-aes-ecb"
+      ]
+    },
+    {
+      "path": "security/semgrep/rules/java/lang/security/audit/crypto/weak-random.yaml",
+      "upstream_path": "java/lang/security/audit/crypto/weak-random.yaml",
+      "sha256": "b5fd3fdc4dec780eae9d83229d02ff94a319ab1b08492ae1f286bedf0710edbf",
+      "rule_ids": [
+        "weak-random"
+      ]
+    },
+    {
+      "path": "security/semgrep/rules/java/lang/security/audit/crypto/ssl/insecure-hostname-verifier.yaml",
+      "upstream_path": "java/lang/security/audit/crypto/ssl/insecure-hostname-verifier.yaml",
+      "sha256": "337aa7f7c211e19efdd935729b89905e3791ba7a00d58ebb305b3d11ab57f4b3",
+      "rule_ids": [
+        "insecure-hostname-verifier"
+      ]
+    },
+    {
+      "path": "security/semgrep/rules/java/lang/security/audit/crypto/ssl/insecure-trust-manager.yaml",
+      "upstream_path": "java/lang/security/audit/crypto/ssl/insecure-trust-manager.yaml",
+      "sha256": "0358f9341e96202c08e369c4fcd6b567a14882b263b264bacae67011ad41c680",
+      "rule_ids": [
+        "insecure-trust-manager"
+      ]
+    },
+    {
+      "path": "security/semgrep/rules/java/lang/security/audit/permissive-cors.yaml",
+      "upstream_path": "java/lang/security/audit/permissive-cors.yaml",
+      "sha256": "0d94df280577537b9b4fcc5588bf523a7336101613deede2dc1897794bbe62c3",
+      "rule_ids": [
+        "permissive-cors"
+      ]
+    },
+    {
+      "path": "security/semgrep/rules/java/spring/security/audit/spel-injection.yaml",
+      "upstream_path": "java/spring/security/audit/spel-injection.yaml",
+      "sha256": "12f87ff100bb37c0ceb43632d5ccd4263b67559af1289f0116bf4d77883183cf",
+      "rule_ids": [
+        "spel-injection"
+      ]
+    },
+    {
+      "path": "security/semgrep/rules/java/lang/security/audit/crlf-injection-logs.yaml",
+      "upstream_path": "java/lang/security/audit/crlf-injection-logs.yaml",
+      "sha256": "1575a4f9e6d7c6750308598e22c96bc5a03cbd75d884c285aded7d623d84c68e",
+      "rule_ids": [
+        "crlf-injection-logs"
+      ]
+    },
+    {
+      "path": "security/semgrep/rules/java/lang/security/audit/overly-permissive-file-permission.yaml",
+      "upstream_path": "java/lang/security/audit/overly-permissive-file-permission.yaml",
+      "sha256": "29de19e47e31d254b60e60506b0364022be2a083b833d467398f3a3841f90027",
+      "rule_ids": [
+        "overly-permissive-file-permission"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+rules:
+  - id: securetask-h2-console-enabled
+    languages: [generic]
+    severity: ERROR
+    message: H2 console must remain disabled in the laboratory API.
+    paths:
+      include: ['**/application*.properties']
+    pattern-regex: '(?mi)^\s*spring\.h2\.console\.enabled\s*[:=]\s*true\s*$'
+    metadata:
+      category: security
+      cwe: ['CWE-200: Exposure of Sensitive Information to an Unauthorized Actor']
+  - id: securetask-error-details-enabled
+    languages: [generic]
+    severity: ERROR
+    message: HTTP error responses must not include exception messages or stack traces.
+    paths:
+      include: ['**/application*.properties']
+    pattern-regex: '(?mi)^\s*server\.error\.include-(?:stacktrace|message|binding-errors)\s*[:=]\s*(?:always|on[_-]param)\s*$'
+    metadata:
+      category: security
+      cwe: ['CWE-209: Generation of Error Message Containing Sensitive Information']
+  - id: securetask-error-exception-enabled
+    languages: [generic]
+    severity: ERROR
+    message: HTTP error responses must not disclose exception class names.
+    paths:
+      include: ['**/application*.properties']
+    pattern-regex: '(?mi)^\s*server\.error\.include-exception\s*[:=]\s*true\s*$'
+    metadata:
+      category: security
+      cwe: ['CWE-209: Generation of Error Message Containing Sensitive Information']

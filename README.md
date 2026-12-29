@@ -123,15 +123,39 @@ Il impose un timeout de 15 minutes et annule les anciennes exécutions du même
 groupe branche/PR et type d'événement.
 
 La syntaxe YAML et le build ont été validés localement (21 tests réussis).
-Le premier run, les uploads et les règles de protection de `main` restent à
-vérifier sur GitHub après un push autorisé. Voir les [choix de durcissement,
+Selon le mainteneur, le pipeline initial est opérationnel et `main` est protégée
+avec **Build and test** obligatoire. Les nouveaux jobs SAST/secrets restent à
+valider sur GitHub après un push autorisé. Voir les [choix de durcissement,
 références SHA et étapes de validation](docs/CI_Pipeline_et_Durcissement.md).
+
+## SAST et détection de secrets
+
+La CI exécute deux jobs indépendants supplémentaires : **SAST (G03)** avec
+Semgrep CE **1.190.0**, et **Secret scan (G02)** avec Gitleaks **8.30.1**.
+Les règles et politiques sont versionnées sous `security/`. Semgrep utilise
+24 règles Java/Spring officielles figées et 3 règles locales de configuration ;
+Gitleaks analyse les fichiers présents et l'historique Git complet accessible.
+
+```bash
+python3 scripts/security/scan.py sast
+python3 scripts/security/scan.py secret-scan
+```
+
+Une détection ou une erreur d'analyse fait échouer le job. Les rapports JSON
+normalisés dans `reports/security/` ne contiennent ni extraits, valeurs sensibles
+ni métadonnées Git libres. Après vérification du schéma, ils sont archivés même
+en cas de détection, sous `semgrep-report-<run_id>-<run_attempt>` et
+`gitleaks-report-<run_id>-<run_attempt>`, pendant 7 jours.
+
+Les scans locaux ne signalent aucune détection. Leur exécution réelle sur GitHub
+et les scénarios de laboratoire restent à valider. Les nouveaux checks devront
+être ajoutés à la protection de `main` après leurs premiers succès et après
+autorisation. Voir [les règles, commandes, résultats et limites](docs/SAST_et_Secret_Scanning.md).
 
 ## Suite du projet
 
-Le pipeline CI initial prépare les futurs contrôles : Semgrep (SAST), Gitleaks
-(secrets), Trivy (SCA/conteneurs), Syft (SBOM) et attestations de provenance.
-Leur intégration et leur validation relèvent des phases suivantes ; le build
-applicatif ne constitue pas une preuve de ces contrôles.
+Les prochains contrôles concernent Trivy (SCA/conteneurs), Syft (SBOM), Docker
+et les attestations de provenance. Ils restent à implémenter ; le succès du
+build et des scans SAST/secrets ne constitue pas une preuve de ces contrôles.
 
 Voir [la conception et le plan d'implémentation](docs/SecureTask_Conception_et_Plan_Implementation.md).

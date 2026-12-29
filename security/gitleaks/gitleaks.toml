@@ -1,0 +1,4 @@
+title = "SecureTask - default Gitleaks rules, no project allowlist"
+
+[extend]
+useDefault = true
