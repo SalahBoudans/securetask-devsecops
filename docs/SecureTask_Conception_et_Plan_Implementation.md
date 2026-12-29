@@ -11,7 +11,7 @@
 | Version | 1.0 — 29 décembre 2026 |
 | Objectif interne | MVP conforme, testé et documenté le 30 décembre 2026 au soir |
 | Livraison | 31 décembre 2026 |
-| État | Phase 2 applicative validée localement ; autres phases et preuves DevSecOps à réaliser |
+| État | Phase 2 validée localement ; CI initiale de phase 3 implémentée et validée localement, exécution GitHub et autres contrôles à réaliser |
 
 > Ce document est le guide de travail commun de l'équipe. Il consolide les choix techniques, les exigences du professeur, la répartition et les critères de validation. Cocher une tâche uniquement après son exécution et la collecte de sa preuve. Les résultats attendus ne sont pas des résultats expérimentaux déjà obtenus.
 
@@ -567,14 +567,20 @@ Plan accéléré, à adapter à l'heure réelle, aux ressources CI et à la disp
 
 ### Phase 3 — CI, SAST et secrets (Noha, 29 décembre)
 
-- [ ] Créer ci.yml pour PR et push, checkout, setup Java, Maven, tests et JAR.
+- [x] Créer ci.yml pour PR et push, checkout, setup Java, Maven, tests et JAR (fichier validé localement ; exécution GitHub à confirmer).
 - [ ] Examiner les logs de chaque étape, archiver les rapports.
 - [ ] Installer/exécuter Semgrep localement, identifier ses règles, examiner résultats et faux positifs ; intégrer à CI (G03).
 - [ ] Installer/exécuter Gitleaks localement sur dépôt/historique, vérifier masquage ; intégrer à CI (G02).
-- [ ] G01 tests bloquants ; agrégateur ci-gate pour statuts obligatoires.
-- [ ] Configurer permissions minimales, sélection/référencement des actions, revue et protection de main si disponible ; documenter PR non fiables, secrets, limites et captures de configuration.
+- [x] Configurer le build/test bloquant G01 sans `continue-on-error` ; échec de test en CI à démontrer sur GitHub.
+- [ ] Ajouter l’agrégateur ci-gate lorsque les autres contrôles obligatoires seront intégrés.
+- [x] Configurer les permissions minimales et les actions officielles par SHA vérifiés ; documenter les risques PR, secrets et limites.
+- [ ] Configurer la revue et la protection distante de main après autorisation ; conserver les captures de configuration.
 
-**Validation :** pipeline déclenché automatiquement, tests et scans, logs et rapports, contrôles non privilégiés sur PR.
+**Périmètre de cette intervention :** CI initiale et durcissement uniquement ; Semgrep et Gitleaks de la conception globale de phase 3 sont reportés à une intervention ultérieure conformément au périmètre demandé.
+
+**Validation locale observée le 29 décembre 2026 sur `feature/ci-pipeline` :** YAML parsé avec PyYAML 6.0.1, références SHA et entrées vérifiées depuis les dépôts officiels ; `./mvnw -B clean verify` en **BUILD SUCCESS**, 21 tests sans échec/erreur/ignoré ; JAR et 3 rapports JUnit XML présents. Voir [CI et durcissement](CI_Pipeline_et_Durcissement.md) pour les références, limites et validations GitHub restantes. Aucun run GitHub ni paramètre distant modifié.
+
+**Validation globale restant à réaliser :** pipeline déclenché automatiquement, tests et scans, logs et rapports, contrôles non privilégiés sur PR.
 
 ### Phase 4 — SCA et SBOM (Salah, 29–30 décembre)
 

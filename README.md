@@ -94,11 +94,44 @@ curl -i -X POST http://127.0.0.1:8080/api/tasks \
   -H 'Content-Type: application/json' -d '{"title":""}'
 ```
 
+## Pipeline CI initial
+
+Le workflow [ci.yml](.github/workflows/ci.yml) s'exécute sur les push de toutes
+les branches (développement et laboratoire inclus, hors tags) et sur les Pull
+Requests vers `main`. Le job **Build and test** utilise Ubuntu 24.04, Temurin
+Java 21 et le Maven Wrapper existant :
+
+```bash
+./mvnw -B clean verify
+```
+
+Un échec de test fait échouer le workflow. Les rapports Surefire XML et texte
+sont archivés même après échec Maven, s'ils existent. Le JAR est archivé
+uniquement après succès des étapes précédentes et vérification des sorties.
+Dans la page du run GitHub Actions, les artefacts sont :
+
+- `ci-junit-<run_id>-<run_attempt>` : rapports de `target/surefire-reports/`.
+- `ci-jar-unapproved-<run_id>-<run_attempt>` : `securetask-0.0.1-SNAPSHOT.jar`.
+
+La rétention demandée est de 7 jours. Tous ces artefacts sont des sorties de CI
+non approuvées pour livraison ; ceux d'une PR ne doivent jamais être promus
+automatiquement dans un contexte privilégié.
+
+Le workflow utilise uniquement `contents: read`, ne persiste pas les identifiants
+Git, référence les actions officielles par SHA complet et n'injecte aucun secret.
+Il impose un timeout de 15 minutes et annule les anciennes exécutions du même
+groupe branche/PR et type d'événement.
+
+La syntaxe YAML et le build ont été validés localement (21 tests réussis).
+Le premier run, les uploads et les règles de protection de `main` restent à
+vérifier sur GitHub après un push autorisé. Voir les [choix de durcissement,
+références SHA et étapes de validation](docs/CI_Pipeline_et_Durcissement.md).
+
 ## Suite du projet
 
-La phase application prépare le support des futurs contrôles : GitHub Actions,
-Semgrep (SAST), Gitleaks (secrets), Trivy (SCA/conteneurs), Syft (SBOM) et
-attestations de provenance. Leur intégration et leur validation relèvent des
-phases suivantes ; le build applicatif ne constitue pas une preuve de ces contrôles.
+Le pipeline CI initial prépare les futurs contrôles : Semgrep (SAST), Gitleaks
+(secrets), Trivy (SCA/conteneurs), Syft (SBOM) et attestations de provenance.
+Leur intégration et leur validation relèvent des phases suivantes ; le build
+applicatif ne constitue pas une preuve de ces contrôles.
 
 Voir [la conception et le plan d'implémentation](docs/SecureTask_Conception_et_Plan_Implementation.md).
