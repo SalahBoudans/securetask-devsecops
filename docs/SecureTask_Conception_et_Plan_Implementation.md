@@ -11,7 +11,7 @@
 | Version | 1.0 — 29 décembre 2026 |
 | Objectif interne | MVP conforme, testé et documenté le 30 décembre 2026 au soir |
 | Livraison | 31 décembre 2026 |
-| État | Application validée ; CI initiale opérationnelle selon le mainteneur ; SAST/secrets validés localement, nouveaux jobs GitHub et expérimentations à confirmer |
+| État | Application et analyses SAST/secrets/SCA/SBOM validées localement ; nouveau job G04, expérimentations et phases Docker/provenance à valider |
 
 > Ce document est le guide de travail commun de l'équipe. Il consolide les choix techniques, les exigences du professeur, la répartition et les critères de validation. Cocher une tâche uniquement après son exécution et la collecte de sa preuve. Les résultats attendus ne sont pas des résultats expérimentaux déjà obtenus.
 
@@ -584,16 +584,22 @@ Plan accéléré, à adapter à l'heure réelle, aux ressources CI et à la disp
 
 ### Phase 4 — SCA et SBOM (Salah, 29–30 décembre)
 
-- [ ] Relever les dépendances Maven directes/transitives (dependency tree) et analyser le JAR / dépendances résolues via Trivy.
-- [ ] Installer/exécuter les outils localement et examiner CVE, versions, gravité, conditions d'exploitation, risques, corrections.
-- [ ] Remplir la matrice de priorisation (CVSS, exposition, utilisation réelle, exploitation connue, correctif, impact ; KEV/EPSS si possible).
-- [ ] Intégrer SCA à CI et définir G04 ; prévoir la génération du rapport même si blocage.
-- [ ] Générer avec Syft un SBOM CycloneDX JSON de l'image finale ou du JAR choisi ; noter le sujet/digest.
-- [ ] Examiner les composants et versions ; les rapprocher de l'arbre Maven pour expliquer directes/transitives.
-- [ ] Analyser les vulnérabilités associées au SBOM avec Trivy (support à confirmer selon version), intégrer et archiver SBOM/rapport.
-- [ ] Documenter les différences rapport CVE / SBOM / attestation.
+Cette partie correspond à l'intervention appelée « phase 5 SCA/SBOM » dans la demande courante.
 
-**Validation :** rapport SCA, matrice réelle, SBOM valide et archivé, analyse associée. La phase termine son analyse du SBOM dès que l'image finale de phase 5 est disponible.
+- [x] Relever les dépendances Maven directes/transitives et analyser le projet/JAR via Trivy.
+- [x] Exécuter Trivy 0.77.0 et Syft 1.58.0 localement, vérifier les composants et examiner les résultats réels : aucune CVE détectée.
+- [x] Produire la matrice réelle (vide en l'absence de CVE), documenter exposition et limites ; aucun CVSS/KEV/EPSS inventé.
+- [x] Intégrer le job SCA et G04 dans la CI ; prévoir l'archivage des rapports publiables même après détection (validation GitHub restante).
+- [x] Générer un SBOM CycloneDX JSON du JAR exact et lui associer son SHA-256.
+- [x] Rapprocher les composants de l'arbre Maven et des archives réelles ; corriger les identités Syft erronées avec journal et conservation du brut.
+- [x] Valider le schéma CycloneDX et analyser le SBOM corrigé avec Trivy ; configurer son archivage CI.
+- [x] Documenter les différences rapport CVE / SBOM / attestation.
+- [ ] Vérifier le nouveau job et les artefacts lors d'une exécution GitHub réelle ; conserver les URL et preuves.
+- [ ] Ajouter G04 aux checks obligatoires de main après succès et autorisation.
+
+**Validation locale observée le 29 décembre 2026 :** 114 dépendances Maven (7 directes), 78 de portée compile/runtime, 70 bibliothèques embarquées, 72 composants SBOM. Les trois analyses ont effectivement identifié des composants et ne signalent aucune CVE. G04 passe ; 9 tests ciblés G04 et 8 tests des scripts existants passent. `./mvnw -B clean verify` : BUILD SUCCESS, 21 tests sans échec/erreur/ignoré. Aucun changement de dépendance justifié, aucune exception approuvée. Voir [SCA et SBOM](SCA_et_SBOM.md) pour les commandes, bases, digest, matrice et limites.
+
+**Validation :** le SBOM du JAR satisfait le périmètre minimal ; ne pas attendre Docker pour terminer l'analyse locale. L'exécution distante et le scénario S03 restent à réaliser ; ne pas présenter ce SBOM comme un inventaire d'image.
 
 ### Phase 5 — Sécurité Docker (Salah, 29–30 décembre)
 

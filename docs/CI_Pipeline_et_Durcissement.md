@@ -4,8 +4,9 @@
 
 Le workflow [ci.yml](../.github/workflows/ci.yml) implémente le build et les tests
 applicatifs de la phase 3, complétés par les jobs SAST/secrets de la phase 4
-(voir [la politique et les résultats](SAST_et_Secret_Scanning.md)). Docker, SCA,
-SBOM, provenance et livraison restent réservés aux phases suivantes. Aucun
+(voir [la politique et les résultats](SAST_et_Secret_Scanning.md)), puis par
+[SCA/SBOM et G04](SCA_et_SBOM.md). Docker, scans de conteneurs, provenance et
+livraison restent réservés aux phases suivantes. Aucun
 déploiement n’est effectué.
 
 - `push` sur toutes les branches (`'**'`), dont `main`, `feature/*`, `fix/*` et
@@ -24,9 +25,12 @@ déploiement n’est effectué.
 | Artefact | Fichiers | Condition | Rétention demandée |
 |---|---|---|---|
 | `ci-junit-<run_id>-<run_attempt>` | `target/surefire-reports/TEST-*.xml` et `*.txt` | Rapports XML présents, même après échec Maven | 7 jours |
-| `ci-jar-unapproved-<run_id>-<run_attempt>` | `target/securetask-0.0.1-SNAPSHOT.jar` | Succès de toutes les étapes précédentes | 7 jours |
+| `ci-jar-unapproved-<run_id>-<run_attempt>` | `target/securetask-0.0.1-SNAPSHOT.jar`, son SHA-256 et l’arbre Maven JSON | Succès de toutes les étapes précédentes | 7 jours |
 
-Les artefacts sont consultables dans la page du run, sous **Artifacts**.
+Les artefacts sont consultables dans la page du run, sous **Artifacts**. Le job
+**SCA and SBOM (G04)** consomme le JAR, son SHA-256 et l’arbre Maven issus de ce
+même run ; son artefact `sca-sbom-<run_id>-<run_attempt>` contient les rapports et
+le SBOM publiables, pendant 7 jours.
 `always()` permet de tenter l'archivage des rapports après un échec ; le test
 `hashFiles(...)` évite une tentative si aucun rapport n'existe. Un échec de
 compilation peut donc ne produire aucun rapport. Une annulation forcée, un

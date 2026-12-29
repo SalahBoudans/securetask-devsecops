@@ -152,10 +152,42 @@ et les scénarios de laboratoire restent à valider. Les nouveaux checks devront
 être ajoutés à la protection de `main` après leurs premiers succès et après
 autorisation. Voir [les règles, commandes, résultats et limites](docs/SAST_et_Secret_Scanning.md).
 
+## SCA et SBOM du JAR
+
+Le job **SCA and SBOM (G04)** récupère le JAR du job **Build and test** de la même
+exécution CI et vérifie son SHA-256. Trivy **0.77.0** analyse le projet Maven,
+le JAR via `rootfs --pkg-types library`, puis le SBOM CycloneDX produit par
+Syft **1.58.0**. Les téléchargements sont contrôlés par SHA-256.
+
+Après le build, générer l'arbre Maven et l'empreinte, puis lancer :
+
+```bash
+./mvnw -B org.apache.maven.plugins:maven-dependency-plugin:3.11.0:tree \
+  -DoutputType=json -DoutputFile=reports/security/sca/dependency-tree.json
+# Créer le fichier SHA-256 adjacent selon la procédure documentée.
+python3 scripts/security/sca.py
+```
+
+La procédure complète et le prérequis `jsonschema==4.26.0` figurent dans
+[la documentation SCA/SBOM](docs/SCA_et_SBOM.md). Les rapports et
+`sbom.cdx.json` se trouvent dans `reports/security/sca/`. Les identités Syft
+incorrectes sont corrigées à partir de preuves Maven/JAR, avec conservation du
+SBOM brut et d'un journal des corrections.
+
+Résultat local : **114 dépendances Maven**, **70 bibliothèques embarquées**,
+**72 composants SBOM**, **aucune CVE détectée**, **G04 passe**. Une critique
+corrigible bloque ; une critique sans correctif exige une décision explicite.
+Toute erreur ou absence de composants attendus bloque également.
+
+Les JSON disponibles et publiables sont archivés même après détection dans
+`sca-sbom-<run_id>-<run_attempt>` pendant 7 jours. Ils restent des preuves de CI
+non approuvées pour livraison. Le nouveau job et ses artefacts restent à valider
+sur GitHub avant de demander son ajout aux checks obligatoires de `main`.
+
 ## Suite du projet
 
-Les prochains contrôles concernent Trivy (SCA/conteneurs), Syft (SBOM), Docker
-et les attestations de provenance. Ils restent à implémenter ; le succès du
-build et des scans SAST/secrets ne constitue pas une preuve de ces contrôles.
+Les prochaines phases concernent Docker, les scans de conteneurs, la release
+et les attestations de provenance. Les résultats SAST/secrets/SCA et le SBOM du
+JAR ne constituent pas une preuve de ces futurs contrôles.
 
 Voir [la conception et le plan d'implémentation](docs/SecureTask_Conception_et_Plan_Implementation.md).
