@@ -11,7 +11,7 @@
 | Version | 1.0 — 29 décembre 2026 |
 | Objectif interne | MVP conforme, testé et documenté le 30 décembre 2026 au soir |
 | Livraison | 31 décembre 2026 |
-| État | Conception proposée ; implémentation et preuves à réaliser |
+| État | Phase 2 applicative validée localement ; autres phases et preuves DevSecOps à réaliser |
 
 > Ce document est le guide de travail commun de l'équipe. Il consolide les choix techniques, les exigences du professeur, la répartition et les critères de validation. Cocher une tâche uniquement après son exécution et la collecte de sa preuve. Les résultats attendus ne sont pas des résultats expérimentaux déjà obtenus.
 
@@ -123,7 +123,7 @@ Une tâche est terminée si le besoin est implémenté, le code propre et revu, 
 
 ### 3.1 Stack et architecture
 
-Java 21, Spring Boot 3.x, Spring Web, Jakarta Bean Validation, Spring Data JPA, H2, Maven, JUnit 5, Mockito/MockMvc selon les tests, Docker. Choisir et enregistrer une version exacte compatible de Spring Boot au démarrage ; ne pas utiliser de référence de dépendance dynamique.
+Java 21, **Spring Boot 4.2.1** (version effective du POM, remplaçant la prévision initiale 3.x), Spring WebMVC, Jakarta Bean Validation, Spring Data JPA, H2, Maven Wrapper 3.10.2, JUnit et MockMvc via les starters de test Spring Boot existants, Docker. Les versions de dépendances sont gérées par le parent Spring Boot ; ne pas utiliser de référence dynamique.
 
 Architecture monolithique en couches, sans frontend ni complexité inutile :
 
@@ -547,11 +547,21 @@ Plan accéléré, à adapter à l'heure réelle, aux ressources CI et à la disp
 
 ### Phase 2 — Application (Noha, 29 décembre)
 
-- [ ] Implémenter Task, statut, DTO, repository, service, mapper, controller, exceptions.
-- [ ] Configurer H2 et validation ; empêcher exposition de détails techniques.
-- [ ] Vérifier les cinq opérations CRUD avec client REST en local.
-- [ ] Implémenter au moins trois tests automatisés ; cible cinq.
-- [ ] Exécuter Maven, produire le JAR, exécuter l'application et documenter les commandes.
+- [x] Implémenter Task, statut, DTO, repository, service, mapper, controller, exceptions.
+- [x] Configurer H2 et validation ; empêcher exposition de détails techniques.
+- [x] Vérifier les cinq opérations CRUD avec client REST en local.
+- [x] Implémenter au moins trois tests automatisés ; cible cinq dépassée.
+- [x] Exécuter Maven, produire le JAR, exécuter l'application et documenter les commandes.
+
+**Validation observée le 29 décembre 2026 sur `feature/application` :**
+
+- `./mvnw clean verify` : **BUILD SUCCESS**, 21 tests, 0 échec, 0 erreur, 0 ignoré.
+- Rapports : `target/surefire-reports/` (19 cas CRUD/validation, 1 cas d'erreur interne générique, 1 chargement de contexte).
+- JAR exécutable : `target/securetask-0.0.1-SNAPSHOT.jar` ; manifeste Spring Boot 4.2.1, Java 21, classe de démarrage `com.securetask.SecureTaskApplication`.
+- Exécution réelle : `java -jar target/securetask-0.0.1-SNAPSHOT.jar --server.port=18080`, écoute locale sur `127.0.0.1`, arrêt après vérification.
+- 13 requêtes HTTP vérifiées : liste vide 200, création 201 avec Location, consultation 200, liste 200, modification 200, relecture 200, titre vide 400, suppression 204, consultation/PUT/DELETE de la tâche supprimée 404, liste finale vide 200, console H2 404.
+- Horodatages générés côté serveur à la microseconde, cohérents avec la précision H2 ; conservation de `createdAt` et actualisation de `updatedAt` sur modification vérifiées.
+- Limites du MVP : H2 éphémère, liste sans pagination, API sans authentification réservée au laboratoire local. Les contrôles DevSecOps et leur preuve CI restent à traiter dans les phases suivantes.
 
 **Validation :** API CRUD fonctionnelle avec DB, tests verts et fichier JAR exécutable.
 
