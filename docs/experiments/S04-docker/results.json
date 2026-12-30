@@ -1,0 +1,284 @@
+{
+  "measured_on": "2026-12-30",
+  "branch": "feature/docker-security",
+  "base_commit": "9d34dcb",
+  "uncommitted_changes": true,
+  "databases": {
+    "tool": {
+      "Version": "0.77.0",
+      "VulnerabilityDB": {
+        "Version": 2,
+        "NextUpdate": "2026-12-31T13:14:57.187508954Z",
+        "UpdatedAt": "2026-12-30T13:14:57.187509398Z",
+        "DownloadedAt": "2026-12-30T18:18:29.721488547Z"
+      },
+      "JavaDB": {
+        "Version": 1,
+        "NextUpdate": "2027-01-01T01:01:54.839542945Z",
+        "UpdatedAt": "2026-12-29T01:01:54.839543786Z",
+        "DownloadedAt": "2026-12-29T18:24:50.655939507Z"
+      }
+    },
+    "sha256": {
+      "db/metadata.json": "003bd27624bf54c33804a5ddd0962930952fdc8924e207ef7665aa557068f852",
+      "db/trivy.db": "3d0010f62c8c3412fed4d3f7cd0d18e7fb6cb1b32bfd8ccfd4d16bc149773962",
+      "java-db/metadata.json": "a5c001ed8f26a8a50beb3dd609f3fef143898848c98a8ad07d75b57de926a123",
+      "java-db/trivy-java.db": "caf91e8b524bf8b3c520699b47aca8dfb0e367651c9b1c9176ce7d1570d609bd"
+    }
+  },
+  "comparison": {
+    "initial": {
+      "os_packages": 149,
+      "java_packages": 71,
+      "os": {
+        "Family": "ubuntu",
+        "Name": "22.04"
+      },
+      "vulnerabilities": {
+        "os": {
+          "UNKNOWN": 0,
+          "LOW": 26,
+          "MEDIUM": 147,
+          "HIGH": 0,
+          "CRITICAL": 0
+        },
+        "application": {
+          "UNKNOWN": 0,
+          "LOW": 0,
+          "MEDIUM": 0,
+          "HIGH": 0,
+          "CRITICAL": 0
+        }
+      },
+      "g04": {
+        "status": "pass",
+        "critical_fixable": 0,
+        "critical_unfixed": 0,
+        "unique_component_vulnerabilities": 173,
+        "unique_advisories": 67,
+        "severity_counts": {
+          "UNKNOWN": 0,
+          "LOW": 26,
+          "MEDIUM": 147,
+          "HIGH": 0,
+          "CRITICAL": 0
+        }
+      },
+      "image_id": "sha256:9fdbc0fc8cd08e7acc4bc7c45d59570c05fa452911b2e673555c7d3fb453c4bb",
+      "size_bytes": 775286887,
+      "uid": 0,
+      "configured_user": "",
+      "entrypoint": [
+        "java",
+        "-jar",
+        "/app/app.jar"
+      ],
+      "tag": "securetask-s04-initial:0e4a9fa0f3bd",
+      "base": {
+        "repository": "docker.io/library/eclipse-temurin",
+        "tag": "21-jdk-jammy",
+        "index_digest": "sha256:22f88be5b263ffcbe2e2d70eeea13478a6010736146194f0bfb7f68d91d5bbf1",
+        "digest": "sha256:e9208fed15b4bf24c2d8d074c3bc2441b58e9804aaf9ba96e09899d0d3081bb4",
+        "platform": "linux/amd64",
+        "verified_on": "2026-12-30"
+      },
+      "jar_sha256": "d94b4c08bc85c0d152a8d9b5c99d2725c96483e059afd8e80ac5451653ee1d43",
+      "config_findings": [
+        {
+          "ID": "DS-0002",
+          "Severity": "HIGH",
+          "Status": "FAIL"
+        },
+        {
+          "ID": "DS-0026",
+          "Severity": "LOW",
+          "Status": "FAIL"
+        }
+      ]
+    },
+    "hardened": {
+      "os_packages": 143,
+      "java_packages": 71,
+      "os": {
+        "Family": "ubuntu",
+        "Name": "22.04"
+      },
+      "vulnerabilities": {
+        "os": {
+          "UNKNOWN": 0,
+          "LOW": 26,
+          "MEDIUM": 87,
+          "HIGH": 0,
+          "CRITICAL": 0
+        },
+        "application": {
+          "UNKNOWN": 0,
+          "LOW": 0,
+          "MEDIUM": 0,
+          "HIGH": 0,
+          "CRITICAL": 0
+        }
+      },
+      "g04": {
+        "status": "pass",
+        "critical_fixable": 0,
+        "critical_unfixed": 0,
+        "unique_component_vulnerabilities": 113,
+        "unique_advisories": 57,
+        "severity_counts": {
+          "UNKNOWN": 0,
+          "LOW": 26,
+          "MEDIUM": 87,
+          "HIGH": 0,
+          "CRITICAL": 0
+        }
+      },
+      "image_id": "sha256:ef74093760e3d678c77a07831baf6d068b346e3e0119fca14a4e28f3b0c7f156",
+      "size_bytes": 508102592,
+      "uid": 10001,
+      "configured_user": "10001:10001",
+      "entrypoint": [
+        "java",
+        "-Djava.io.tmpdir=/tmp",
+        "-jar",
+        "/app/app.jar"
+      ],
+      "tag": "securetask-s04-hardened:688f61ea21e2",
+      "base": {
+        "repository": "docker.io/library/eclipse-temurin",
+        "tag": "21-jre-jammy",
+        "index_digest": "sha256:c49679030e6d840bd2ec87f6f0fe4bef44f788db4b80128c2b09f71563aa1a7f",
+        "digest": "sha256:48841ca9a17ccf207f8dcdb68fb35032e1994620c3a2458868ffbcd5afe9c3ba",
+        "platform": "linux/amd64",
+        "verified_on": "2026-12-30"
+      },
+      "jar_sha256": "d94b4c08bc85c0d152a8d9b5c99d2725c96483e059afd8e80ac5451653ee1d43",
+      "config_findings": [
+        {
+          "ID": "DS-0026",
+          "Severity": "LOW",
+          "Status": "FAIL"
+        }
+      ],
+      "runtime": {
+        "status": "pass",
+        "http_checks": 14,
+        "uid": 10001,
+        "effective_capabilities": 0,
+        "no_new_privileges": true,
+        "read_only_rootfs": true,
+        "tmpfs": {
+          "/tmp": "rw,noexec,nosuid,nodev,size=64m,uid=10001,gid=10001,mode=0700"
+        },
+        "port_binding": "127.0.0.1",
+        "jar_not_writable": true,
+        "memory_limit_bytes": 536870912,
+        "pids_limit": 128
+      }
+    }
+  },
+  "rejected_alpine_candidate": {
+    "os_packages": 73,
+    "java_packages": 71,
+    "os": {
+      "Family": "alpine",
+      "Name": "3.24.4"
+    },
+    "vulnerabilities": {
+      "os": {
+        "UNKNOWN": 0,
+        "LOW": 13,
+        "MEDIUM": 22,
+        "HIGH": 19,
+        "CRITICAL": 0
+      },
+      "application": {
+        "UNKNOWN": 0,
+        "LOW": 0,
+        "MEDIUM": 0,
+        "HIGH": 0,
+        "CRITICAL": 0
+      }
+    },
+    "g04": {
+      "status": "pass",
+      "critical_fixable": 0,
+      "critical_unfixed": 0,
+      "unique_component_vulnerabilities": 54,
+      "unique_advisories": 28,
+      "severity_counts": {
+        "UNKNOWN": 0,
+        "LOW": 13,
+        "MEDIUM": 22,
+        "HIGH": 19,
+        "CRITICAL": 0
+      }
+    },
+    "image_id": "sha256:afcaaa66d3f9c465bc5989e004912c62ee0f29cd8226ecc362ab8cf90a806f63",
+    "size_bytes": 399136703,
+    "uid": 10001,
+    "configured_user": "10001:10001",
+    "entrypoint": [
+      "java",
+      "-Djava.io.tmpdir=/tmp",
+      "-jar",
+      "/app/app.jar"
+    ],
+    "tag": "securetask-s04-hardened:865f63896ca3",
+    "base": {
+      "repository": "docker.io/library/eclipse-temurin",
+      "tag": "21-jre-alpine",
+      "index_digest": "sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70",
+      "digest": "sha256:c788d7d9ddc1cf0cf38a1735e14792eb2ff4dc6886e9658771095b7e36a69523",
+      "platform": "linux/amd64",
+      "verified_on": "2026-12-30"
+    },
+    "jar_sha256": "d94b4c08bc85c0d152a8d9b5c99d2725c96483e059afd8e80ac5451653ee1d43",
+    "config_findings": [
+      {
+        "ID": "DS-0026",
+        "Severity": "LOW",
+        "Status": "FAIL"
+      }
+    ],
+    "runtime": {
+      "status": "pass",
+      "http_checks": 14,
+      "uid": 10001,
+      "effective_capabilities": 0,
+      "no_new_privileges": true,
+      "read_only_rootfs": true,
+      "tmpfs": {
+        "/tmp": "rw,noexec,nosuid,nodev,size=64m,uid=10001,gid=10001,mode=0700"
+      },
+      "port_binding": "127.0.0.1",
+      "jar_not_writable": true,
+      "memory_limit_bytes": 536870912,
+      "pids_limit": 128
+    }
+  },
+  "report_sha256": {
+    "comparison.json": "bbc6140b3c802850d7946f4c69e7890f810acddeb1299e32a0d41fbc216bf85f",
+    "databases.json": "d1568e30dcab45d9253fe7769674117e226e2892d377fde30a1816c8e0fd838b",
+    "hardened-config.json": "767189419f4df18a8a5e7963e9d1ca889e8a23392510a60f14cedf7cb43cb490",
+    "hardened-summary.json": "67f21f3006b984845202696e6d1df5489e30a888050118c2acae613cafb7e64f",
+    "hardened-trivy.json": "d7a9f707c0370f5c056c9455329ddd99999e998ac30e1adf1b9b01a0cb31fa06",
+    "initial-config.json": "22d20a92c19a8155775a3d28f367ac6cd0169529ed9586a9c2c876d163c06218",
+    "initial-summary.json": "e7763723ef01be452b20faea7ecf44eac99871adbf7647d3b6aa74a07b53c46d",
+    "initial-trivy.json": "147b2a2e89b98fb859d6f9ec8ea5d8d617d5d2a20fcc81189e7cca98d15a6c5a",
+    "alpine-candidate/hardened-config.json": "d63e3c616526d8894825eae0da071aad30fb93ec3f0eab9228d71fec402ff910",
+    "alpine-candidate/hardened-summary.json": "cca5efffac39cc76d3fa0803adfaf8c1aeae1c013ffbfac54c77ae9ae4cf9744",
+    "alpine-candidate/hardened-trivy.json": "212ffc201927cd3a478fce20617ba95d2bcffd8922bb454c0d0954efe9026aa8"
+  },
+  "validation": {
+    "maven": {
+      "tests": 21,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "security_tests": 35,
+    "workflow_parser": "PyYAML 6.0.1",
+    "github_run_executed": false
+  }
+}

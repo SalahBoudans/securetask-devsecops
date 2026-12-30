@@ -1,0 +1,18 @@
+{
+  "initial": {
+    "repository": "docker.io/library/eclipse-temurin",
+    "tag": "21-jdk-jammy",
+    "index_digest": "sha256:22f88be5b263ffcbe2e2d70eeea13478a6010736146194f0bfb7f68d91d5bbf1",
+    "digest": "sha256:e9208fed15b4bf24c2d8d074c3bc2441b58e9804aaf9ba96e09899d0d3081bb4",
+    "platform": "linux/amd64",
+    "verified_on": "2026-12-30"
+  },
+  "hardened": {
+    "repository": "docker.io/library/eclipse-temurin",
+    "tag": "21-jre-jammy",
+    "index_digest": "sha256:c49679030e6d840bd2ec87f6f0fe4bef44f788db4b80128c2b09f71563aa1a7f",
+    "digest": "sha256:48841ca9a17ccf207f8dcdb68fb35032e1994620c3a2458868ffbcd5afe9c3ba",
+    "platform": "linux/amd64",
+    "verified_on": "2026-12-30"
+  }
+}

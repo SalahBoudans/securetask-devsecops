@@ -1,0 +1,7 @@
+# LOCAL S04 ONLY: comparison baseline, never publish or use in normal CI.
+FROM eclipse-temurin:21-jdk-jammy@sha256:e9208fed15b4bf24c2d8d074c3bc2441b58e9804aaf9ba96e09899d0d3081bb4
+WORKDIR /app
+COPY target/securetask-0.0.1-SNAPSHOT.jar /app/app.jar
+ENV SERVER_ADDRESS=0.0.0.0
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]

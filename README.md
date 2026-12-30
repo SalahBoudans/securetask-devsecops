@@ -147,10 +147,10 @@ ni métadonnées Git libres. Après vérification du schéma, ils sont archivés
 en cas de détection, sous `semgrep-report-<run_id>-<run_attempt>` et
 `gitleaks-report-<run_id>-<run_attempt>`, pendant 7 jours.
 
-Les scans locaux ne signalent aucune détection. Leur exécution réelle sur GitHub
-et les scénarios de laboratoire restent à valider. Les nouveaux checks devront
-être ajoutés à la protection de `main` après leurs premiers succès et après
-autorisation. Voir [les règles, commandes, résultats et limites](docs/SAST_et_Secret_Scanning.md).
+Les scans locaux ne signalent aucune détection. Selon l'état communiqué par le
+mainteneur pour la phase Docker, les checks G02/G03 sont opérationnels et
+obligatoires sur `main` ; les scénarios de laboratoire restent distincts.
+Voir [les règles, commandes, résultats et limites](docs/SAST_et_Secret_Scanning.md).
 
 ## SCA et SBOM du JAR
 
@@ -181,13 +181,40 @@ Toute erreur ou absence de composants attendus bloque également.
 
 Les JSON disponibles et publiables sont archivés même après détection dans
 `sca-sbom-<run_id>-<run_attempt>` pendant 7 jours. Ils restent des preuves de CI
-non approuvées pour livraison. Le nouveau job et ses artefacts restent à valider
-sur GitHub avant de demander son ajout aux checks obligatoires de `main`.
+non approuvées pour livraison. Selon l'état communiqué par le mainteneur pour la
+phase Docker, G04 est opérationnel et obligatoire sur `main`. Aucun paramètre
+distant n'a été modifié pendant cette intervention.
+
+## Docker et sécurité des conteneurs
+
+Le Dockerfile runtime utilise Eclipse Temurin Java 21 JRE Ubuntu Jammy, fixé au digest
+linux/amd64 vérifié, et copie uniquement le JAR testé. Le processus utilise
+`10001:10001`. Le script applique une racine en lecture seule, un `/tmp` tmpfs,
+la suppression des capabilities et `no-new-privileges`, avec publication locale
+uniquement sur `127.0.0.1`.
+
+```bash
+# Après le build et la préparation de l'arbre Maven et du SHA-256 ci-dessus :
+python3 -B scripts/security/container_security.py --compare
+python3 -B scripts/security/container_security.py --verify-publishable
+```
+
+`--compare` construit les images initiale et durcie pour l'expérience locale S04.
+Sans cette option, seule l'image durcie est construite. Le job **Docker build and
+scan** attend le succès des quatre checks existants, récupère le JAR du même run,
+vérifie son empreinte et teste le conteneur. Trivy **0.77.0** analyse OS et Java ;
+la politique G04 existante s'applique également à l'image. Les rapports sont
+archivés après contrôle de publication sous
+`container-security-<run_id>-<run_attempt>` pendant 7 jours. Aucune image n'est publiée.
+
+Voir [les commandes, choix, résultats et limites Docker](docs/Docker_et_Container_Security.md)
+et [l'expérience S04](docs/experiments/S04-docker/README.md). Le nouveau job reste
+à valider sur GitHub avant de demander son ajout aux checks obligatoires.
 
 ## Suite du projet
 
-Les prochaines phases concernent Docker, les scans de conteneurs, la release
-et les attestations de provenance. Les résultats SAST/secrets/SCA et le SBOM du
-JAR ne constituent pas une preuve de ces futurs contrôles.
+Les prochaines phases concernent la release et les attestations de provenance.
+Les résultats des scans et les empreintes SHA-256 ne constituent pas une preuve
+de provenance.
 
 Voir [la conception et le plan d'implémentation](docs/SecureTask_Conception_et_Plan_Implementation.md).
