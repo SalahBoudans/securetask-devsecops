@@ -11,7 +11,7 @@
 | Version | 1.0 — 29 décembre 2026 |
 | Objectif interne | MVP conforme, testé et documenté le 30 décembre 2026 au soir |
 | Livraison | 31 décembre 2026 |
-| État | Application et analyses SAST/secrets/SCA/SBOM validées ; Docker et S04 validés localement, job Docker configuré à valider sur GitHub ; release/provenance à réaliser |
+| État | Phases application, CI, SAST/secrets, SCA/SBOM et Docker intégrées selon le mainteneur ; release/G05 implémentés localement, attestation distante et S06 à exécuter |
 
 > Ce document est le guide de travail commun de l'équipe. Il consolide les choix techniques, les exigences du professeur, la répartition et les critères de validation. Cocher une tâche uniquement après son exécution et la collecte de sa preuve. Les résultats attendus ne sont pas des résultats expérimentaux déjà obtenus.
 
@@ -631,14 +631,18 @@ plan est conservée ; release/provenance ci-dessous restent hors de cette interv
 
 ### Phase 6 — Release, provenance et gates (commun, 30 décembre)
 
-- [ ] Créer release.yml déclenché uniquement sur main et rejouer contrôles du commit de release.
-- [ ] Construire une fois le JAR pour cette release ; utiliser exactement ce JAR pour image, scan et attestation.
-- [ ] Intégrer les gates, SBOM, rapports et étape de publication conditionnelle.
+- [x] Configurer release.yml manuel avec garde main/commit et appel des cinq contrôles ; exécution distante à valider.
+- [x] Configurer le transfert du même JAR depuis le build vers image, scans et attestation, avec vérification SHA-256 ; chaîne distante à valider.
+- [x] Intégrer dans le workflow les gates, SBOM, synthèses et publication conditionnelle explicite, désactivée par défaut ; aucune publication effectuée.
 - [ ] Générer une attestation sur le JAR via GitHub Actions ; vérifier avec GitHub CLI le dépôt/workflow/identité attendus et le digest ; ou démontrer l'alternative Cosign justifiée si nécessaire.
-- [ ] Configurer G05 ; tester le refus de vérification d'une copie modifiée, sans livrer celle-ci.
-- [ ] Décrire les rôles de Sigstore, Cosign et SLSA et les limites de la preuve.
+- [x] Implémenter G05 fail closed et ses tests de politique locaux (voir documentation phase 7).
+- [ ] Démontrer le refus cryptographique d’une copie modifiée réellement attestée (S06).
+- [x] Décrire les rôles de Sigstore, Cosign et SLSA et les limites de la preuve dans [Release, intégrité et provenance](Release_Integrite_et_Provenance.md).
 
-**Validation :** release réussie sur un code conforme, JAR attesté/vérifié et livraison impossible si contrôle obligatoire non conforme.
+**Validation attendue, non acquise :** release réussie sur un code conforme, JAR
+attesté/vérifié et livraison impossible si contrôle obligatoire non conforme.
+La phase opérationnelle 7 implémente ici la phase « Release » du calendrier initial.
+Aucun dispatch, tag ou release n'a été créé ; S06 reste non exécuté.
 
 ### Phase 7 — Expérimentations et validation (commun, 29–30 décembre)
 

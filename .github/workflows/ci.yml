@@ -1,6 +1,12 @@
 name: SecureTask CI
 
 on:
+  workflow_call:
+    outputs:
+      jar-sha256:
+        value: ${{ jobs.build-test.outputs.jar-sha256 }}
+      jar-artifact:
+        value: ${{ jobs.build-test.outputs.jar-artifact }}
   push:
     branches:
       - '**'
@@ -76,7 +82,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      # CI output only: never promote this artifact to a release, including on main.
+      # Unapproved by default. Only the guarded release caller may promote its own run.
       - name: Archive unapproved CI JAR
         if: ${{ success() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

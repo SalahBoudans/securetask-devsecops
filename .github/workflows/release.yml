@@ -1,0 +1,205 @@
+name: SecureTask release
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_commit:
+        description: 'Reviewed full main commit SHA (40 lowercase hexadecimal characters)'
+        required: true
+        type: string
+      publish:
+        description: 'Explicitly authorize tag and GitHub Release v1.0.0 after G05'
+        default: false
+        required: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: securetask-release-v1.0.0
+  cancel-in-progress: false
+
+jobs:
+  source:
+    name: Authorize release source
+    if: ${{ github.ref == 'refs/heads/main' && github.repository == 'SalahBoudans/securetask-devsecops' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Require manual main source and exact commit
+        run: python3 -B scripts/security/release.py guard --expected-commit "$EXPECTED_COMMIT"
+
+  checks:
+    name: Release checks
+    needs: source
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  prepare:
+    name: Prepare validated release payload
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      manifest: ${{ steps.prepare.outputs.manifest_sha256 }}
+    env:
+      EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+      EXPECTED_JAR: ${{ needs.checks.outputs.jar-sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.checks.outputs.jar-artifact }}
+          path: .
+          digest-mismatch: error
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sca-sbom-${{ github.run_id }}-${{ github.run_attempt }}
+          path: reports/security/sca
+          digest-mismatch: error
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: container-security-${{ github.run_id }}-${{ github.run_attempt }}
+          path: reports/security/container
+          digest-mismatch: error
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: semgrep-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: reports/security
+          digest-mismatch: error
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: gitleaks-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: reports/security
+          digest-mismatch: error
+      - name: Bind JAR, SBOM and successful gate evidence
+        id: prepare
+        run: python3 -B scripts/security/release.py prepare --expected-commit "$EXPECTED_COMMIT" --expected-jar "$EXPECTED_JAR"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-payload-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  attest:
+    name: Attest validated payload
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    env:
+      EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+      EXPECTED_MANIFEST: ${{ needs.prepare.outputs.manifest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-payload-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dist
+          digest-mismatch: error
+      - name: Check source and payload before signing
+        run: |
+          python3 -B scripts/security/release.py guard --expected-commit "$EXPECTED_COMMIT"
+          python3 -B scripts/security/release.py integrity --expected-commit "$EXPECTED_COMMIT" --expected-manifest "$EXPECTED_MANIFEST"
+      - name: Generate SLSA build provenance with GitHub OIDC
+        id: provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/*
+          push-to-registry: false
+          create-storage-record: false
+      - name: Check payload after signing
+        run: python3 -B scripts/security/release.py integrity --expected-commit "$EXPECTED_COMMIT" --expected-manifest "$EXPECTED_MANIFEST"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-attestation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ steps.provenance.outputs.bundle-path }}
+          if-no-files-found: error
+          retention-days: 7
+
+  verify:
+    name: Provenance verification (G05)
+    needs: [prepare, attest]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      attestations: read
+    env:
+      EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+      EXPECTED_MANIFEST: ${{ needs.prepare.outputs.manifest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-payload-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dist
+          digest-mismatch: error
+      - name: Verify every subject against independent provenance policy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh --version
+          python3 -B scripts/security/release.py verify --expected-commit "$EXPECTED_COMMIT" --expected-manifest "$EXPECTED_MANIFEST"
+
+  publish:
+    name: Publish explicitly authorized v1.0.0
+    if: ${{ inputs.publish }}
+    needs: [prepare, verify]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+      EXPECTED_MANIFEST: ${{ needs.prepare.outputs.manifest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-payload-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dist
+          digest-mismatch: error
+      - name: Recheck source and exact approved payload
+        run: |
+          python3 -B scripts/security/release.py guard --expected-commit "$EXPECTED_COMMIT"
+          python3 -B scripts/security/release.py integrity --expected-commit "$EXPECTED_COMMIT" --expected-manifest "$EXPECTED_MANIFEST"
+      - name: Create release without overwriting existing assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: SalahBoudans/securetask-devsecops
+        run: |
+          python3 - <<'PYTHON'
+          import subprocess
+          # Refuse an existing tag, including a tag targeting another commit.
+          response = subprocess.run(["gh", "api", "repos/SalahBoudans/securetask-devsecops/git/ref/tags/v1.0.0"],
+                                    capture_output=True, text=True, check=False)
+          if response.returncode == 0 or "HTTP 404" not in response.stderr:
+              raise SystemExit("Publication blocked: tag exists or tag lookup failed")
+          PYTHON
+          gh release create v1.0.0 dist/* --target "$EXPECTED_COMMIT" \
+            --title 'SecureTask v1.0.0' --notes-file docs/release-v1.0.0.md

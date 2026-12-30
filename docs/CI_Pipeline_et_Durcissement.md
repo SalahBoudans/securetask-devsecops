@@ -8,8 +8,10 @@ applicatifs de la phase 3, complétés par les jobs SAST/secrets de la phase 4
 [SCA/SBOM et G04](SCA_et_SBOM.md), puis par [Docker build and scan](Docker_et_Container_Security.md).
 Ce dernier attend les quatre checks précédents, utilise le JAR du même run avec
 vérification SHA-256, teste le runtime durci et applique G04 aux composants OS et
-Java. Provenance et livraison restent réservées aux phases suivantes. Aucun
-déploiement n’est effectué.
+Java. Le workflow expose également `workflow_call` et les sorties JAR/SHA-256
+pour le [workflow de release manuel](Release_Integrite_et_Provenance.md).
+Les déclencheurs push/PR et les cinq noms de checks sont conservés. Aucun
+déploiement n'est effectué.
 
 - `push` sur toutes les branches (`'**'`), dont `main`, `feature/*`, `fix/*` et
   `lab/*`. Les tags ne déclenchent pas ce workflow.
@@ -49,7 +51,9 @@ transforme pas un échec de tests en succès. Les deux uploads utilisent
 un échec de l'archivage des rapports empêche aussi celui du JAR.
 
 **Tous ces artefacts sont des sorties temporaires de CI non approuvées pour
-livraison**, y compris ceux construits sur `main`. Les artefacts de PR et de
+livraison**, y compris ceux construits sur `main` lors des push/PR. Seul l'appel
+réutilisable du workflow de release manuel autorisé sur main prépare ses propres
+artefacts du même run, après les cinq contrôles puis G05. Les artefacts de PR et de
 laboratoire restent non fiables : ne pas les exécuter dans un job privilégié,
 les déployer ou les promouvoir automatiquement. Les rapports et logs peuvent
 aussi contenir du contenu contrôlé par un contributeur ; utiliser uniquement
