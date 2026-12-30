@@ -11,7 +11,7 @@
 | Version | 1.0 — 29 décembre 2026 |
 | Objectif interne | MVP conforme, testé et documenté le 30 décembre 2026 au soir |
 | Livraison | 31 décembre 2026 |
-| État | Application et analyses SAST/secrets/SCA/SBOM validées localement ; nouveau job G04, expérimentations et phases Docker/provenance à valider |
+| État | Application et analyses SAST/secrets/SCA/SBOM validées ; Docker et S04 validés localement, job Docker configuré à valider sur GitHub ; release/provenance à réaliser |
 
 > Ce document est le guide de travail commun de l'équipe. Il consolide les choix techniques, les exigences du professeur, la répartition et les critères de validation. Cocher une tâche uniquement après son exécution et la collecte de sa preuve. Les résultats attendus ne sont pas des résultats expérimentaux déjà obtenus.
 
@@ -521,7 +521,7 @@ Ne pas versionner target/, fichiers de configuration contenant de vrais identifi
 
 - main : protégée si disponible ; PR, checks obligatoires et revue croisée.
 - feature/application, feature/ci-pipeline, feature/sast-secrets : Noha.
-- feature/container-security, feature/sca-sbom, feature/provenance : Salah.
+- feature/docker-security, feature/sca-sbom, feature/provenance : Salah.
 - lab/* : expérimentations isolées sans privilège de release.
 - fix/* : corrections.
 - Conventional Commits : feat:, fix:, test:, ci:, security:, docs:.
@@ -603,11 +603,29 @@ Cette partie correspond à l'intervention appelée « phase 5 SCA/SBOM » dans l
 
 ### Phase 5 — Sécurité Docker (Salah, 29–30 décembre)
 
-- [ ] Préparer Dockerfile initial, construire avec JAR de phase 2, exécuter en environnement local.
-- [ ] Scanner configuration et image avant durcissement, examiner OS et dépendances applicatives.
-- [ ] Identifier risques et corrections ; base maintenue et version/digest, non-root, moins de composants, aucun secret, fichiers/permissions minimaux, justificatif du choix multi-stage ou runtime-only.
-- [ ] Reconstruire l'image, tester API et identité non-root dans le conteneur ; scanner après correction.
-- [ ] Comparer résultats, justifier vulnérabilités restantes et mesures ; intégrer build et scan à release.
+- [x] Préparer Dockerfile initial, construire avec le JAR testé, exécuter localement le contrôle d'identité (root).
+- [x] Scanner configuration et image avant durcissement, examiner OS et dépendances applicatives.
+- [x] Identifier risques et corrections ; base maintenue et version/digest, non-root, moins de composants, contrôle de secrets, fichiers/permissions minimaux, choix runtime-only pour conserver le même JAR.
+- [x] Reconstruire l'image, tester API et identité non-root dans le conteneur ; scanner après correction.
+- [x] Comparer résultats, justifier vulnérabilités restantes et mesures.
+- [x] Configurer le job CI Docker build and scan après les quatre contrôles existants, avec le même JAR et G04.
+- [ ] Valider réellement le nouveau job et ses artefacts sur GitHub, puis demander l'ajout du check obligatoire.
+- [ ] Intégrer build et scan à la future release.
+
+**Intervention appelée « phase 6 Docker » dans le suivi opérationnel, le 30 décembre 2026 sur `feature/docker-security` :**
+les deux images utilisent le même JAR vérifié par SHA-256. La base finale est le JRE
+officiel Temurin 21 Ubuntu Jammy fixé au digest linux/amd64 vérifié. Taille Docker
+739,37 → 484,56 MiB ; paquets OS 149 → 143 ; occurrences paquet/CVE OS 173 → 113
+(87 MEDIUM, 26 LOW, aucune HIGH/CRITICAL). Les 71 composants Java sont détectés
+dans les deux images, sans CVE applicative. G04 passe sans modification de politique.
+Le candidat Alpine, plus petit mais présentant 19 HIGH, a été écarté après mesures.
+Les bases Trivy 0.77.0 sont identiques pendant les scans. Maven : BUILD SUCCESS,
+21 tests ; scripts : 35 tests ; conteneur final : 14 contrôles HTTP et restrictions
+runtime validés. Les conteneurs de l'expérience ont été supprimés. Voir
+[Docker et sécurité](Docker_et_Container_Security.md) et [S04](experiments/S04-docker/README.md).
+Les quatre checks existants sont annoncés obligatoires par le mainteneur ; aucun
+paramètre distant n'a été modifié ou revérifié ici. La numérotation initiale du
+plan est conservée ; release/provenance ci-dessous restent hors de cette intervention.
 
 **Validation :** Dockerfile fonctionnel et durci, image testée, rapports avant/après et G04 appliqué selon la politique.
 
@@ -629,7 +647,7 @@ Chaque membre exécute ses scénarios dès que les outils concernés sont prêts
 - [ ] S01 Semgrep : détecter, examiner faux positifs, corriger, rescanner.
 - [ ] S02 Gitleaks : secret fictif, détection, branche corrigée propre, nouvelle occurrence bloquée.
 - [ ] S03 Trivy SCA : CVE identifiée, conditions d'exploitation, mise à jour, tests et scans après.
-- [ ] S04 Docker : scan initial, durcissement, rebuild, exécution, comparaison.
+- [x] S04 Docker : scan initial, durcissement, rebuild, exécution, comparaison locale et preuves JSON.
 - [ ] S05 Security Gate : échec contrôlé, pipeline bloqué, correction et succès.
 - [ ] S06 Provenance : JAR original vérifié, copie modifiée refusée.
 - [ ] Compléter les sept éléments de chaque fiche scénario, les preuves, corrections et limites.
@@ -672,7 +690,7 @@ Ne pas supprimer une exigence obligatoire sous prétexte de retard ; signaler ho
 - [ ] Rapport SAST.
 - [ ] Rapport secret scanning sans divulgation des valeurs.
 - [ ] Rapport dépendances et matrice de priorisation CVE.
-- [ ] Rapports Docker (configuration, image, avant/après).
+- [x] Rapports Docker locaux (configuration, image, avant/après), empreintes et fiche S04 ; archivage GitHub à confirmer.
 - [ ] SBOM CycloneDX et analyse associée.
 - [ ] Preuve de génération/vérification de provenance et refus d'une copie modifiée.
 - [ ] Résultats Security Gates, preuves avant/après et fiches scénarios.

@@ -5,8 +5,10 @@
 Le workflow [ci.yml](../.github/workflows/ci.yml) implémente le build et les tests
 applicatifs de la phase 3, complétés par les jobs SAST/secrets de la phase 4
 (voir [la politique et les résultats](SAST_et_Secret_Scanning.md)), puis par
-[SCA/SBOM et G04](SCA_et_SBOM.md). Docker, scans de conteneurs, provenance et
-livraison restent réservés aux phases suivantes. Aucun
+[SCA/SBOM et G04](SCA_et_SBOM.md), puis par [Docker build and scan](Docker_et_Container_Security.md).
+Ce dernier attend les quatre checks précédents, utilise le JAR du même run avec
+vérification SHA-256, teste le runtime durci et applique G04 aux composants OS et
+Java. Provenance et livraison restent réservées aux phases suivantes. Aucun
 déploiement n’est effectué.
 
 - `push` sur toutes les branches (`'**'`), dont `main`, `feature/*`, `fix/*` et
@@ -31,6 +33,11 @@ Les artefacts sont consultables dans la page du run, sous **Artifacts**. Le job
 **SCA and SBOM (G04)** consomme le JAR, son SHA-256 et l’arbre Maven issus de ce
 même run ; son artefact `sca-sbom-<run_id>-<run_attempt>` contient les rapports et
 le SBOM publiables, pendant 7 jours.
+Le job **Docker build and scan** réutilise ce même artefact producteur, uniquement
+après succès des quatre contrôles. Il archive les JSON publiables dans
+`container-security-<run_id>-<run_attempt>` pendant 7 jours, même après détection
+si leur vérification réussit. Aucune image initiale n'est construite en CI et
+aucune image n'est publiée. Son timeout est de 40 minutes.
 `always()` permet de tenter l'archivage des rapports après un échec ; le test
 `hashFiles(...)` évite une tentative si aucun rapport n'existe. Un échec de
 compilation peut donc ne produire aucun rapport. Une annulation forcée, un
@@ -106,11 +113,11 @@ Java 21 peuvent évoluer : la reproductibilité binaire exacte n'est pas garanti
 
 ## Protection de main — mises à jour distantes à autoriser
 
-Selon l’état communiqué par le mainteneur lors de la phase 4, `main` est désormais
-protégée avec **Build and test** obligatoire. Cet état n’a pas été modifié ni
-revérifié à distance pendant cette intervention. Les recommandations ci-dessous
-restent une référence de durcissement ; les checks **SAST (G03)** et
-**Secret scan (G02)** devront être ajoutés après validation réelle et autorisation.
+Selon l'état communiqué par le mainteneur pour la phase Docker, `main` est protégée
+avec quatre checks obligatoires : **Build and test**, **SAST (G03)**,
+**Secret scan (G02)** et **SCA and SBOM (G04)**. Cet état n'a été ni modifié ni
+revérifié à distance pendant cette intervention. **Docker build and scan** devra
+être ajouté après sa première validation réelle et autorisation.
 
 Aucun paramètre GitHub n'a été modifié. Après les premiers runs, un mainteneur
 pourra, avec autorisation et selon les possibilités du dépôt/plan :

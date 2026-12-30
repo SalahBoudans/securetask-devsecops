@@ -1,0 +1,9 @@
+# Allowlist: application sources, Git history, reports and local settings stay outside the context.
+**
+!target/
+!target/securetask-0.0.1-SNAPSHOT.jar
+!Dockerfile
+!docs/
+!docs/experiments/
+!docs/experiments/S04-docker/
+!docs/experiments/S04-docker/Dockerfile.initial
