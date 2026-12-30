@@ -208,13 +208,29 @@ archivés après contrôle de publication sous
 `container-security-<run_id>-<run_attempt>` pendant 7 jours. Aucune image n'est publiée.
 
 Voir [les commandes, choix, résultats et limites Docker](docs/Docker_et_Container_Security.md)
-et [l'expérience S04](docs/experiments/S04-docker/README.md). Le nouveau job reste
-à valider sur GitHub avant de demander son ajout aux checks obligatoires.
+et [l'expérience S04](docs/experiments/S04-docker/README.md). Selon l'état communiqué
+par le mainteneur en phase 7, les cinq checks sont désormais obligatoires sur main.
 
-## Suite du projet
+## Release, intégrité et provenance
 
-Les prochaines phases concernent la release et les attestations de provenance.
-Les résultats des scans et les empreintes SHA-256 ne constituent pas une preuve
-de provenance.
+Le workflow manuel `release.yml`, préparé pour `main` et un commit complet attendu,
+réexécute les cinq contrôles via la CI réutilisable. Il construit le JAR une seule
+fois, lie SBOM et synthèses des contrôles par SHA-256, puis atteste les huit fichiers
+avec GitHub Artifact Attestations / OIDC, sans clé permanente.
+
+G05 vérifie chaque fichier avec `gh attestation verify` : dépôt, workflow, SAN,
+issuer, prédicat SLSA, référence main, commit exact et runner GitHub hébergé.
+Toute absence, incohérence ou erreur bloque. Seul le job d'attestation dispose des
+droits OIDC/attestations ; la publication est isolée et désactivée par défaut.
+Les artefacts ordinaires de PR restent non approuvés pour livraison.
+
+Aucun run distant, tag, attestation ou release n'a été créé pendant cette phase.
+Après autorisation, un premier dispatch avec `publish=false` validera le service
+réel ; `publish=true` autorisera explicitement la publication académique `v1.0.0`
+après G05. Le JAR conserve sa version Maven `0.0.1-SNAPSHOT`.
+
+Voir [la politique, les commandes et les limites](docs/Release_Integrite_et_Provenance.md),
+[les notes de livraison préparées](docs/release-v1.0.0.md) et
+[le scénario S06 à exécuter](docs/experiments/S06-provenance/README.md).
 
 Voir [la conception et le plan d'implémentation](docs/SecureTask_Conception_et_Plan_Implementation.md).

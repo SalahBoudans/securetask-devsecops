@@ -1,4 +1,16 @@
-title = "SecureTask - default Gitleaks rules, no project allowlist"
+title = "SecureTask - default Gitleaks rules with reviewed checksum exception"
 
 [extend]
 useDefault = true
+
+# Reviewed public actionlint archive checksum; see docs/Correction_G02_Provenance.md.
+# Preserve the inherited rule. Both exact checksum AND exact path must match.
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "Public actionlint 1.7.12 linux/amd64 archive checksum in release documentation"
+condition = "AND"
+regexTarget = "secret"
+paths = ['''^docs/Release_Integrite_et_Provenance\.md$''']
+regexes = ['''^8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8$''']
