@@ -34,3 +34,6 @@ build/
 
 ### Local security scan outputs (only sanitized files may be archived in CI) ###
 /reports/security/
+
+### Python security tooling ###
+__pycache__/
