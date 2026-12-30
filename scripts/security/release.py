@@ -115,9 +115,10 @@ def prepare(root, directory, expected, jar_digest):
 
 def verification_command(path, expected):
     commit(expected)
+    # Exact SAN already binds signer repository/workflow/ref; gh forbids combining
+    # this flag with --signer-repo or --signer-workflow.
     return ["gh", "attestation", "verify", str(path), "--hostname", "github.com",
-            "--repo", REPOSITORY, "--signer-repo", REPOSITORY,
-            "--signer-workflow", WORKFLOW, "--cert-identity",
+            "--repo", REPOSITORY, "--cert-identity",
             "https://github.com/" + WORKFLOW + "@" + SOURCE_REF,
             "--cert-oidc-issuer", ISSUER, "--predicate-type", PREDICATE,
             "--source-ref", SOURCE_REF, "--source-digest", expected,
@@ -125,11 +126,32 @@ def verification_command(path, expected):
             "--digest-alg", "sha256", "--format", "json"]
 
 
+def verification_failure(stderr):
+    """Map known CLI failures to fixed diagnostics; never echo arbitrary stderr."""
+    text = stderr.lower()
+    if "flags in the group" in text and "none of the others can be" in text:
+        return "G05: incompatible CLI identity options"
+    if "unknown flag" in text:
+        return "G05: CLI version does not support required policy options"
+    if "no valid sigstore verifiers" in text:
+        return "G05: Sigstore trust initialization failed; check network and trust cache"
+    if "http 401" in text or "http 403" in text:
+        return "G05: attestation API authentication or permission denied"
+    if "no attestations" in text or "http 404" in text:
+        return "G05: attestation not found for the required repository and digest"
+    return "G05: cryptographic or provenance policy verification refused; inspect CLI privately"
+
+
 def verify_file(path, expected):
     before = sha256(path)
-    result = subprocess.run(verification_command(path, expected), capture_output=True,
-                            text=True, timeout=180, check=False)
-    require(result.returncode == 0, "G05: attestation verification refused or unavailable")
+    try:
+        result = subprocess.run(verification_command(path, expected), capture_output=True,
+                                text=True, timeout=180, check=False)
+    except FileNotFoundError as error:
+        raise ReleaseError("G05: GitHub CLI executable unavailable") from error
+    except subprocess.TimeoutExpired as error:
+        raise ReleaseError("G05: GitHub CLI verification timed out") from error
+    require(result.returncode == 0, verification_failure(result.stderr))
     results = json.loads(result.stdout)
     require(isinstance(results, list) and bool(results), "G05: empty verification result")
     statements = [item["verificationResult"]["statement"] for item in results]

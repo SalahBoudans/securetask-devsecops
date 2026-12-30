@@ -213,3 +213,16 @@ le workflow bloque ; relancer un run complet, sans contourner les contrôles.
 - [ ] Vérifier le payload téléchargé avec G05 et exécuter S06 ; consigner les preuves.
 - [ ] Autorisation distincte de publication, puis run `publish=true` au commit main approuvé.
 - [ ] Vérifier le tag v1.0.0, les assets et leur provenance après publication réelle.
+
+## Correctif G05 après la première attestation réelle
+
+Le run `52824585290` a produit une attestation, mais la vérification a échoué
+avant traitement cryptographique : le script cumulait des options d'identité
+mutuellement exclusives de GitHub CLI. Le correctif conserve le SAN exact via
+`--cert-identity` (dépôt, workflow et référence du signataire) avec `--repo`,
+les deux commits attendus, l'issuer, le prédicat et le refus des runners
+self-hosted. Il retire les seules options redondantes `--signer-repo` et
+`--signer-workflow`. Aucun contrôle d'identité n'est supprimé.
+Voir [le diagnostic G05 et les résultats cryptographiques réels](Correction_G05_Provenance.md).
+Les mentions « non exécuté » plus haut décrivent la validation initiale ; elles
+ne remplacent pas les résultats de cette intervention ultérieure.
