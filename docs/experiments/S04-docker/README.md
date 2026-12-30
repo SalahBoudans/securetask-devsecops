@@ -1,6 +1,6 @@
 # S04 — Durcissement Docker, expérimentation locale
 
-## Risque et périmètre
+## 1. Description du risque
 
 Une exécution root dans le conteneur et un JDK complet augmentent les privilèges
 et les outils disponibles après une compromission. Cela ne prouve ni une faille
@@ -21,7 +21,11 @@ L'empreinte est vérifiée avant construction et sur le JAR extrait de chaque
 image. Les différences observées portent sur la base et le durcissement ; aucun
 code métier ou dépendance applicative n'est modifié.
 
-## Procédure reproductible et preuves
+## 2. Outil et configuration
+
+Les versions, bases et empreintes ci-dessus définissent le périmètre local.
+
+## 3. Procédure expérimentale
 
 Exécuter les commandes de [la documentation Docker](../../Docker_et_Container_Security.md#reproduction-locale),
 en particulier `container_security.py --compare`, puis `--verify-publishable`.
@@ -39,7 +43,7 @@ actualisée le **2026-12-30 à 13:14:57 UTC**, la base Java le
 **2026-12-29 à 01:01:54 UTC**. Les scans d'images n'effectuent pas de résolution
 réseau. Les règles Dockerfile sont celles embarquées dans Trivy 0.77.0.
 
-## Résultats mesurés avant/après
+## 4. Résultat observé
 
 | Mesure | Initiale : JDK Jammy | Finale durcie : JRE Jammy |
 |---|---:|---:|
@@ -92,7 +96,7 @@ effectives nulles, `NoNewPrivs=1`, racine en lecture seule, JAR et `/app` non
 inscriptibles, écriture possible dans le tmpfs et port publié sur `127.0.0.1`.
 Les conteneurs créés pour ces tests sont supprimés ; aucune image n'est publiée.
 
-## Interprétation, corrections et risques résiduels
+## 5. Analyse de l’impact
 
 La correction remplace le JDK Ubuntu par le JRE Ubuntu Jammy officiel fixé par digest,
 déclare UID/GID 10001, verrouille `/app` et son JAR, et conserve seulement ce JAR
@@ -115,7 +119,7 @@ et les outils hérités de l'image officielle restent à maintenir ; aucune anal
 de code natif complète, preuve d'exploitabilité ou validation de provenance n'est
 revendiquée. Cette API de laboratoire sans authentification reste locale.
 
-## Incidents rencontrés et nouveaux tests
+## 6. Correction ou mesure préventive
 
 - Les premiers téléchargements de l'image et de la base CVE ont expiré. Ils ont
   été relancés ; le délai de téléchargement Trivy est explicite (12 minutes).
@@ -135,11 +139,20 @@ manquante, une identité de paquet invalide et les décisions G04 sur les deux
 écosystèmes. Les erreurs d'outil ou rapports invalides échouent sans journal brut
 dans le message public. Les conteneurs de test sont supprimés par identifiant.
 
-## Validation distante restant à réaliser
+## 7. Résultat du nouveau test
 
-La comparaison et les tests sont locaux. Aucun commit, push, run GitHub, changement
-de protection, publication d'image ou déploiement n'a été effectué. Après push
-autorisé, vérifier le succès des cinq checks, les rapports OS/Java et runtime,
-l'artefact filtré et le comportement de refus sur branche de laboratoire. Ajouter
-`Docker build and scan` aux checks obligatoires seulement après validation réelle
-et autorisation. La release et la provenance restent hors périmètre.
+Les 14 contrôles HTTP du conteneur durci passent. Les mesures locales restent
+739,37 → 484,56 MiB, 173 → 113 occurrences OS et UID 0 → 10001.
+Lors de cette consolidation, les huit empreintes de rapports standards dans
+`results.json` ont été comparées aux fichiers conservés dans
+`~/Bureau/SecureTask-Livrables/rapports/phase6/local/` : **8/8 identiques**.
+Les rapports du candidat Alpine ne sont pas dans cette archive standard et ne
+sont pas inclus dans ce contrôle d'intégrité.
+
+La comparaison initiale/finale est locale. La validation distante a ensuite eu
+lieu : le check Docker est réussi dans la CI finale
+[52847950294](https://github.com/SalahBoudans/securetask-devsecops/actions/runs/52847950294)
+et dans le workflow de release
+[52847961007](https://github.com/SalahBoudans/securetask-devsecops/actions/runs/52847961007).
+Ces conclusions ne transforment pas les mesures comparatives locales en mesures
+GitHub. Aucune publication d'image ni aucun déploiement n'est démontré.

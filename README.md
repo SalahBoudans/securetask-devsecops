@@ -224,13 +224,37 @@ Toute absence, incohérence ou erreur bloque. Seul le job d'attestation dispose 
 droits OIDC/attestations ; la publication est isolée et désactivée par défaut.
 Les artefacts ordinaires de PR restent non approuvés pour livraison.
 
-Aucun run distant, tag, attestation ou release n'a été créé pendant cette phase.
-Après autorisation, un premier dispatch avec `publish=false` validera le service
-réel ; `publish=true` autorisera explicitement la publication académique `v1.0.0`
-après G05. Le JAR conserve sa version Maven `0.0.1-SNAPSHOT`.
+La CI finale [52847950294](https://github.com/SalahBoudans/securetask-devsecops/actions/runs/52847950294)
+et la release [52847961007](https://github.com/SalahBoudans/securetask-devsecops/actions/runs/52847961007)
+sont réussies au commit `9caedb22c9cc475d2ac7048cd07dc250341f94db`, conclusions
+vérifiées via API. G05 est réussi ; le job de publication v1.0.0 est **skipped**.
+Le JAR conserve sa version Maven `0.0.1-SNAPSHOT`. Aucune publication v1.0.0
+n'est déclarée réalisée.
 
-Voir [la politique, les commandes et les limites](docs/Release_Integrite_et_Provenance.md),
-[les notes de livraison préparées](docs/release-v1.0.0.md) et
-[le scénario S06 à exécuter](docs/experiments/S06-provenance/README.md).
+Voir [la validation finale et la traçabilité](docs/Validation_Finale.md),
+[les règles de release](docs/Release_Integrite_et_Provenance.md) et les six fiches :
+[S01](docs/experiments/S01-semgrep/README.md),
+[S02](docs/experiments/S02-gitleaks/README.md),
+[S03](docs/experiments/S03-trivy/README.md),
+[S04](docs/experiments/S04-docker/README.md),
+[S05](docs/experiments/S05-maven/README.md),
+[S06](docs/experiments/S06-provenance/README.md).
+Les résultats négatifs sont des expériences locales, distinctes des runs finaux.
+Le rapport avant S01, certaines traces de codes retour, la revue humaine du Threat
+Modeling, le rapport académique et la soutenance restent à compléter ou à prouver.
 
 Voir [la conception et le plan d'implémentation](docs/SecureTask_Conception_et_Plan_Implementation.md).
+
+## Modèle de menaces
+
+[Threat_Modeling.md](docs/Threat_Modeling.md) décrit les actifs, les frontières
+et les flux de développement, CI, livraison et utilisation locale. Trois DFD
+Mermaid et seize menaces couvrent les six catégories STRIDE ; les cotations
+initiales/résiduelles sont justifiées, avec correspondance G01–G05 et S01–S06.
+Le document distingue contrôles implémentés, déclarations du mainteneur et
+recommandations futures. La revue du binôme reste à confirmer.
+
+La [qualification CVE S03](docs/experiments/S03-trivy/README.md) confronte les
+avis Apache, le catalogue CISA KEV et les preuves locales. Les champs non
+établis restent explicitement inconnus ; aucune détection ni politique de gate
+n'est modifiée pour obtenir un résultat favorable.

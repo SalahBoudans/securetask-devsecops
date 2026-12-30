@@ -1,0 +1,317 @@
+{
+  "scope": "Documentation consolidation; unsigned local index, not original reports or attestation",
+  "runs": [
+    {
+      "id": 52847950294,
+      "html_url": "https://github.com/SalahBoudans/securetask-devsecops/actions/runs/52847950294",
+      "event": "push",
+      "head_sha": "9caedb22c9cc475d2ac7048cd07dc250341f94db",
+      "conclusion": "success",
+      "created_at": "2026-12-30T21:55:46Z",
+      "jobs": [
+        {
+          "name": "Secret scan (G02)",
+          "conclusion": "success"
+        },
+        {
+          "name": "SAST (G03)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build and test",
+          "conclusion": "success"
+        },
+        {
+          "name": "SCA and SBOM (G04)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Docker build and scan",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 52847961007,
+      "html_url": "https://github.com/SalahBoudans/securetask-devsecops/actions/runs/52847961007",
+      "event": "workflow_dispatch",
+      "head_sha": "9caedb22c9cc475d2ac7048cd07dc250341f94db",
+      "conclusion": "success",
+      "created_at": "2026-12-30T21:55:50Z",
+      "jobs": [
+        {
+          "name": "Authorize release source",
+          "conclusion": "success"
+        },
+        {
+          "name": "Release checks / Build and test",
+          "conclusion": "success"
+        },
+        {
+          "name": "Release checks / Secret scan (G02)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Release checks / SAST (G03)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Release checks / SCA and SBOM (G04)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Release checks / Docker build and scan",
+          "conclusion": "success"
+        },
+        {
+          "name": "Prepare validated release payload",
+          "conclusion": "success"
+        },
+        {
+          "name": "Attest validated payload",
+          "conclusion": "success"
+        },
+        {
+          "name": "Provenance verification (G05)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Publish explicitly authorized v1.0.0",
+          "conclusion": "skipped"
+        }
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Lab/securetask/reports/security/sast.json",
+      "size_bytes": 204,
+      "sha256": "7d3d334739a838cb6c0f3a304ab3ec7023f7960bf76b412bcbb5dbc687a3947d"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/rapports/phase6/local/comparison.json",
+      "size_bytes": 3789,
+      "sha256": "bbc6140b3c802850d7946f4c69e7890f810acddeb1299e32a0d41fbc216bf85f"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/rapports/phase6/local/databases.json",
+      "size_bytes": 854,
+      "sha256": "d1568e30dcab45d9253fe7769674117e226e2892d377fde30a1816c8e0fd838b"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/rapports/phase6/local/hardened-config.json",
+      "size_bytes": 1409,
+      "sha256": "767189419f4df18a8a5e7963e9d1ca889e8a23392510a60f14cedf7cb43cb490"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/rapports/phase6/local/hardened-summary.json",
+      "size_bytes": 1910,
+      "sha256": "67f21f3006b984845202696e6d1df5489e30a888050118c2acae613cafb7e64f"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/rapports/phase6/local/hardened-trivy.json",
+      "size_bytes": 917029,
+      "sha256": "d7a9f707c0370f5c056c9455329ddd99999e998ac30e1adf1b9b01a0cb31fa06"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/rapports/phase6/local/initial-config.json",
+      "size_bytes": 2557,
+      "sha256": "22d20a92c19a8155775a3d28f367ac6cd0169529ed9586a9c2c876d163c06218"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/rapports/phase6/local/initial-summary.json",
+      "size_bytes": 1553,
+      "sha256": "e7763723ef01be452b20faea7ecf44eac99871adbf7647d3b6aa74a07b53c46d"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/rapports/phase6/local/initial-trivy.json",
+      "size_bytes": 1099052,
+      "sha256": "147b2a2e89b98fb859d6f9ec8ea5d8d617d5d2a20fcc81189e7cca98d15a6c5a"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S02/after.json",
+      "size_bytes": 340,
+      "sha256": "709c75ea40fc8ee4cbfe50b7eb472c5f8e19694acf0fddfe7af341b4110bc8b1"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S02/before.json",
+      "size_bytes": 344,
+      "sha256": "0846917e0591432ba5156239143e50ae53674a3f5b6cc6abca6efb2982d77655"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S03/after/dependency-tree.json",
+      "size_bytes": 37013,
+      "sha256": "26379563975278551f55dbc86571ecb62d7757f7d4d601b6f554f4b9ba839377"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S03/after/g04.json",
+      "size_bytes": 549,
+      "sha256": "dce7a43437ec08f1b9aff3b2b74fa997300e6bc7e13b81abd110c2b3c45f0088"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S03/after/inventory.json",
+      "size_bytes": 36188,
+      "sha256": "e38f3386f434426aa9de51aecb950b8a5804e369479431dbda2e0e4d7802d48f"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S03/after/risk-matrix.json",
+      "size_bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S03/after/sbom-corrections.json",
+      "size_bytes": 8977,
+      "sha256": "e5152e54a4cc6833db4180c95ece0ecd6ddc0b7509cbf5fcda6a1c84623e5f75"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S03/after/sbom.cdx.json",
+      "size_bytes": 252167,
+      "sha256": "e70f67d4c70c2343dfdc9e2f221c70122e6d076eac00769e5aa94d2b85b36107"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S03/after/sbom.syft.raw.cdx.json",
+      "size_bytes": 166036,
+      "sha256": "58452b4c220e6bdfa413ae5405fb90fb461ecb4c6fd54b4ad7cf301b60b80d1c"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S03/after/tool-versions.json",
+      "size_bytes": 484,
+      "sha256": "ca05cdca226cfb5f243919635915a50128fc4f6670ed28dbd0ac9e0bd2906d76"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S03/after/trivy-fs.json",
+      "size_bytes": 53304,
+      "sha256": "a0b9758b0b88ad43c033b2fc0824457e9c7805f2c2c9b7376f98f04edaec83f3"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S03/after/trivy-jar.json",
+      "size_bytes": 32176,
+      "sha256": "ef49b45c3aa33326c7606e1145e2e33af6d0c42d9c371552f079736f761f71d5"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S03/after/trivy-sbom.json",
+      "size_bytes": 40533,
+      "sha256": "bea3a21293b8cbccebfd548a00072c57977b645e7238fdb0780ec87bbb315f5f"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S03/before/dependency-tree.json",
+      "size_bytes": 37097,
+      "sha256": "e9399939cdb132b63e3c6d4f0f0d695ba318b75956e0cfd83153f9adcff54be3"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S03/before/g04.json",
+      "size_bytes": 552,
+      "sha256": "37a23707f2cf64940985bf58da209411b921a09bccfd2d413d73a72d8cab9461"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S03/before/inventory.json",
+      "size_bytes": 36607,
+      "sha256": "4df5c3e34d33d63872e9650e024d56cec77f0f1da55bfa30b2b4835693f2a1f4"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S03/before/risk-matrix.json",
+      "size_bytes": 23822,
+      "sha256": "26aa508728d02645637ba300f7afbb46ce56e9b192c6c6c4b92fbdc0201098aa"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S03/before/sbom-corrections.json",
+      "size_bytes": 8977,
+      "sha256": "e5152e54a4cc6833db4180c95ece0ecd6ddc0b7509cbf5fcda6a1c84623e5f75"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S03/before/sbom.cdx.json",
+      "size_bytes": 254281,
+      "sha256": "d2247d9767f8a447d0c137d2b0a5572d105ae0e904027857c22a1beab49be9ca"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S03/before/sbom.syft.raw.cdx.json",
+      "size_bytes": 167390,
+      "sha256": "7b3b5e0aa573c926cc6889c592c17359a9829624cbd65afb150c3317b2f5a6e3"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S03/before/tool-versions.json",
+      "size_bytes": 484,
+      "sha256": "ca05cdca226cfb5f243919635915a50128fc4f6670ed28dbd0ac9e0bd2906d76"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S03/before/trivy-fs.json",
+      "size_bytes": 95591,
+      "sha256": "6cb9e1a7766805a5a9aae4a6be97ebd0dc5fd024f886aebce987f5a958715bbf"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S03/before/trivy-jar.json",
+      "size_bytes": 74260,
+      "sha256": "5bb9c288aa59ec240ba550fb5a49a52298e0c6d70314db67be066c9b57c18d4a"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S03/before/trivy-sbom.json",
+      "size_bytes": 83378,
+      "sha256": "a4b3976c1f66d82e2505fdaadb1af7ca97722dc05280bc6320c1bf86e73ef9bc"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S05/after/TEST-com.securetask.SecureTaskApplicationTests.xml",
+      "size_bytes": 34695,
+      "sha256": "496e4e984d378d4ffea6592dabd66d3dd10519b61521bc2ead890e648ed9ef54"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S05/after/TEST-com.securetask.controller.TaskControllerTests.xml",
+      "size_bytes": 36403,
+      "sha256": "5ec546465fb1748e64e1a481b843af30072571b5b9a9b631f0f4f35af446adee"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S05/after/TEST-com.securetask.exception.GlobalExceptionHandlerTests.xml",
+      "size_bytes": 40872,
+      "sha256": "afd619b8e590762f349cc891c86068c447e6b02d3c595f154b42264f79e61b72"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S05/before/TEST-com.securetask.LabFailureTest.xml",
+      "size_bytes": 29764,
+      "sha256": "232c8435aa5224838c41ed22edc56204cd788fa242169d0d2729f714b3d5b394"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S05/before/TEST-com.securetask.SecureTaskApplicationTests.xml",
+      "size_bytes": 34694,
+      "sha256": "62903fc15fc33ceb0a510578a92b8091f0a55fea7a9450882fe7fe4a07dbdc03"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S05/before/TEST-com.securetask.controller.TaskControllerTests.xml",
+      "size_bytes": 36402,
+      "sha256": "3b7af3977625c33f4cfaec54a96d19bce5e8716e6bf93126b2bab1f3a3c9f19e"
+    },
+    {
+      "path": "/home/boudans_salah/Bureau/SecureTask-Livrables/scenarios/S05/before/TEST-com.securetask.exception.GlobalExceptionHandlerTests.xml",
+      "size_bytes": 40872,
+      "sha256": "f9031775008a64099607bddfd6a7f8d3a4a8622a24fea8e92d02ca1f6da5333b"
+    },
+    {
+      "path": "/tmp/securetask-g05-debug/api-fixed.stdout",
+      "size_bytes": 16108,
+      "sha256": "d2bdfe5b822697e0c243072d3bebcf3901e13c1c0c371bcad221f58bed356479"
+    },
+    {
+      "path": "/tmp/securetask-g05-debug/attestation/attestation.json",
+      "size_bytes": 12266,
+      "sha256": "110f823a6a93ccc1a80608cb16fda3bcf9ab7131859240297759f1a2e569df79"
+    },
+    {
+      "path": "/tmp/securetask-g05-debug/bundle-fixed.stdout",
+      "size_bytes": 16108,
+      "sha256": "d2bdfe5b822697e0c243072d3bebcf3901e13c1c0c371bcad221f58bed356479"
+    },
+    {
+      "path": "/tmp/securetask-g05-debug/final-original-recheck.stdout",
+      "size_bytes": 16108,
+      "sha256": "d2bdfe5b822697e0c243072d3bebcf3901e13c1c0c371bcad221f58bed356479"
+    },
+    {
+      "path": "/tmp/securetask-g05-debug/payload/SHA256SUMS",
+      "size_bytes": 570,
+      "sha256": "0205edf4e0e3f4c2ee7c18105e56c0fc8de6fbb526273ed829be145a7438be58"
+    },
+    {
+      "path": "/tmp/securetask-g05-debug/payload/release.json",
+      "size_bytes": 391,
+      "sha256": "a0a2c36c2fa5f9e0ace6f00aa9c5666b6f1c6eb66e2d7e71032b0ca5ad72e886"
+    }
+  ]
+}

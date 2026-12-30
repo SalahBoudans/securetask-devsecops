@@ -11,9 +11,15 @@
 | Version | 1.0 — 29 décembre 2026 |
 | Objectif interne | MVP conforme, testé et documenté le 30 décembre 2026 au soir |
 | Livraison | 31 décembre 2026 |
-| État | Phases application, CI, SAST/secrets, SCA/SBOM et Docker intégrées selon le mainteneur ; release/G05 implémentés localement, attestation distante et S06 à exécuter |
+| État | CI et release/G05 finales réussies au commit 9caedb2 ; six fiches consolidées avec réserves de preuves ; Threat Modeling technique finalisé, revue humaine à confirmer ; publication v1.0.0, rapport final et soutenance non démontrés |
 
 > Ce document est le guide de travail commun de l'équipe. Il consolide les choix techniques, les exigences du professeur, la répartition et les critères de validation. Cocher une tâche uniquement après son exécution et la collecte de sa preuve. Les résultats attendus ne sont pas des résultats expérimentaux déjà obtenus.
+
+État consolidé : voir [Validation finale](Validation_Finale.md) et son index de
+preuves. Les résultats datés des interventions ci-dessous sont historiques ; les
+mentions « à exécuter » sont remplacées par la synthèse finale lorsqu'une preuve
+ultérieure existe. Les cases non cochées désignent des éléments non prouvés,
+même si l'implémentation technique est annoncée terminée.
 
 ## Sommaire
 
@@ -334,68 +340,20 @@ Un rapport de vulnérabilités indique des risques connus, un SBOM inventorie le
 
 ## 5. Threat Modeling
 
-### 5.1 DFD — chaînes de confiance et flux
+Le modèle final est maintenu dans [docs/Threat_Modeling.md](Threat_Modeling.md).
+Il remplace la matrice initiale provisoire de ce plan : trois DFD couvrent dépôt,
+sources externes, runners, promotion et consommation des artefacts, puis l'API.
+Douze actifs et seize menaces couvrent STRIDE ; l'échelle P×I, les contre-mesures
+observées, le risque résiduel et les recommandations sont justifiés.
 
-```mermaid
-flowchart TD
-    subgraph TB1["TB1 : Poste développeur"]
-      D["Salah / Noha"]
-    end
-    subgraph TB2["TB2 : GitHub"]
-      G[("D1 : dépôt Git")]
-      S[("D2 : secrets / identités")]
-    end
-    subgraph TB3["TB3 : environnement de construction"]
-      P["P1 : Build et tests"]
-      Q["P2 : SAST, secrets, SCA, Docker, SBOM"]
-      R["P3 : Gates et provenance"]
-    end
-    subgraph TB4["TB4 : Sources externes"]
-      V["Maven Central / registry d'images / actions tierces"]
-    end
-    subgraph TB5["TB5 : stockage et distribution"]
-      A[("D3 : JAR, SBOM et rapports")]
-      T[("D4 : preuves et attestations")]
-    end
-    D -->|Commit / PR| G
-    G -->|Sources et workflows| P
-    S -->|Identité limitée au job de confiance| R
-    V -->|Dépendances, images, outils| P
-    V -->|Données CVE et composants| Q
-    P -->|Artefact identifié| Q
-    Q -->|Résultats| R
-    R -->|Livraison approuvée| A
-    R -->|Provenance| T
-```
+Les identifiants de menaces M01–M12 sont conservés et étendus à M13–M16.
+Les identifiants d'actifs A01–A10 sont conservés et étendus aux tâches et à la
+politique indépendante du consommateur. Les limites et états I/V/D/F sont
+définis dans le document final, sans ajouter de contrôle ni modifier un gate.
 
-TB3 contient deux niveaux de confiance : PR sans privilège et release sur main avec droits limités nécessaires. Les rapports de laboratoire expurgés peuvent être archivés sans publier l'artefact non conforme.
-
-**Actifs sensibles (10) :** code source (A01), historique Git (A02), secrets et tokens (A03), dépendances Maven (A04), workflows (A05), environnement de build (A06), image Docker (A07), JAR (A08), SBOM/rapports (A09), attestations (A10). Protéger principalement intégrité et authenticité ; confidentialité des secrets, disponibilité du build et traçabilité des preuves.
-
-**Surfaces d'attaque :** PR, POM/dépendances, historique, workflows et actions tierces, runner, Dockerfile/images de base, stockage des artefacts, politique de gates et logs.
-
-### 5.2 STRIDE — matrice des menaces
-
-Échelle initiale P (probabilité) et I (impact) de 1 à 3 ; produit 1–2 faible, 3–4 moyen, 6–9 élevé. Estimations à confirmer, non résultats mesurés.
-
-| ID | Menace / actif | STRIDE | P × I | Niveau initial | Contrôle prioritaire |
-|---|---|---|---|---|---|
-| M01 | Usurpation contributeur / A01 | S | 2×3 | Élevé | Compte GitHub protégé, 2FA, revue |
-| M02 | Code modifié sans autorisation / A01 | T | 2×3 | Élevé | PR, branch protection, Semgrep |
-| M03 | Dépendance compromise/vulnérable / A04 | T | 3×3 | Élevé | Trivy, SBOM, mise à jour |
-| M04 | Workflow modifié / A05 | T | 2×3 | Élevé | Revue CI, SHA des actions |
-| M05 | Absence de traçabilité / A02,A10 | R | 2×2 | Moyen | Logs, commit, provenance |
-| M06 | Secret dans code/historique / A03 | I | 3×3 | Élevé | Gitleaks et secret gate |
-| M07 | Fuite dans logs / A03,A09 | I | 2×3 | Élevé | Masquage, aucun secret exposé |
-| M08 | Saturation CI / A06 | D | 2×2 | Moyen | Timeouts, concurrence |
-| M09 | Permissions excessives / A03,A06 | E | 2×3 | Élevé | Least Privilege, isolation PR |
-| M10 | Image vulnérable/non fiable / A07 | T/E | 3×3 | Élevé | Trivy et Docker Hardening |
-| M11 | Substitution du JAR / A08 | T | 2×3 | Élevé | Attestation, digest, vérification |
-| M12 | Contournement des gates / A05,A08 | T/E | 2×3 | Élevé | Checks requis, Fail Closed |
-
-S = Spoofing ; T = Tampering ; R = Repudiation ; I = Information Disclosure ; D = Denial of Service ; E = Elevation of Privilege.
-
-Risques résiduels à documenter : vulnérabilités inconnues, faux négatifs, compromission de compte ou de runner, dépendance malveillante sans CVE, composant signé mais malveillant, fonctionnalité de protection indisponible. Ne pas déclarer les risques éliminés après un scan vert.
+- [x] Finaliser le document technique : périmètre, actifs, DFD, surfaces, STRIDE,
+  matrice initiale/résiduelle, priorités, correspondances et limites.
+- [ ] Effectuer la revue du binôme et consigner la décision sur les risques résiduels.
 
 ---
 
@@ -541,7 +499,7 @@ Plan accéléré, à adapter à l'heure réelle, aux ressources CI et à la disp
 - [ ] Vérifier immédiatement si GitHub Artifact Attestations et protections de branches sont accessibles ; choisir alternative Cosign si nécessaire et documenter.
 - [ ] Initialiser Spring Boot avec Web, Data JPA, H2, Validation et tests ; figer les versions.
 - [ ] Définir le chemin/nom du JAR, l'architecture Docker, les dossiers security/ et docs/.
-- [ ] Reporter le DFD, la matrice STRIDE et les contrôles prioritaires dans docs/threat-model/.
+- [x] Reporter les DFD, STRIDE et contrôles prioritaires dans [Threat_Modeling.md](Threat_Modeling.md), chemin final retenu ; revue du binôme distincte.
 
 **Validation :** dépôt commun accessible, build initial possible, versions enregistrées, approche provenance choisie ; documentation d'installation amorcée.
 
@@ -634,28 +592,28 @@ plan est conservée ; release/provenance ci-dessous restent hors de cette interv
 - [x] Configurer release.yml manuel avec garde main/commit et appel des cinq contrôles ; exécution distante à valider.
 - [x] Configurer le transfert du même JAR depuis le build vers image, scans et attestation, avec vérification SHA-256 ; chaîne distante à valider.
 - [x] Intégrer dans le workflow les gates, SBOM, synthèses et publication conditionnelle explicite, désactivée par défaut ; aucune publication effectuée.
-- [ ] Générer une attestation sur le JAR via GitHub Actions ; vérifier avec GitHub CLI le dépôt/workflow/identité attendus et le digest ; ou démontrer l'alternative Cosign justifiée si nécessaire.
+- [x] Générer et vérifier une véritable attestation JAR : S06 local et G05 du run final 52847961007 ; aucune publication v1.0.0 prouvée.
 - [x] Implémenter G05 fail closed et ses tests de politique locaux (voir documentation phase 7).
-- [ ] Démontrer le refus cryptographique d’une copie modifiée réellement attestée (S06).
+- [x] Démontrer le refus cryptographique de la copie altérée et d’un mauvais commit (S06), puis revérifier l’original.
 - [x] Décrire les rôles de Sigstore, Cosign et SLSA et les limites de la preuve dans [Release, intégrité et provenance](Release_Integrite_et_Provenance.md).
 
-**Validation attendue, non acquise :** release réussie sur un code conforme, JAR
-attesté/vérifié et livraison impossible si contrôle obligatoire non conforme.
-La phase opérationnelle 7 implémente ici la phase « Release » du calendrier initial.
-Aucun dispatch, tag ou release n'a été créé ; S06 reste non exécuté.
+**Validation technique finale acquise :** CI 52847950294 et release/G05
+52847961007 réussies au commit `9caedb2`, publication skipped. La phase
+opérationnelle 7 correspond à la phase « Release » de ce calendrier initial.
+Voir les limites et preuves dans [Validation finale](Validation_Finale.md).
 
 ### Phase 7 — Expérimentations et validation (commun, 29–30 décembre)
 
 Chaque membre exécute ses scénarios dès que les outils concernés sont prêts.
 
-- [ ] S01 Semgrep : détecter, examiner faux positifs, corriger, rescanner.
-- [ ] S02 Gitleaks : secret fictif, détection, branche corrigée propre, nouvelle occurrence bloquée.
-- [ ] S03 Trivy SCA : CVE identifiée, conditions d'exploitation, mise à jour, tests et scans après.
+- [ ] S01 : séquence déclarée et rapport après vérifié ; rapport avant à joindre (fiche rédigée).
+- [x] S02 : détection historique d’un secret fictif et retour à zéro fichiers/historique vérifiés ; nettoyage du laboratoire seul, détails exacts non conservés.
+- [x] S03 : huit CVE, blocage et retrait de dépendance vérifiés ; matrice enrichie sans inventer exposition ou exploitation connue.
 - [x] S04 Docker : scan initial, durcissement, rebuild, exécution, comparaison locale et preuves JSON.
-- [ ] S05 Security Gate : échec contrôlé, pipeline bloqué, correction et succès.
-- [ ] S06 Provenance : JAR original vérifié, copie modifiée refusée.
-- [ ] Compléter les sept éléments de chaque fiche scénario, les preuves, corrections et limites.
-- [ ] Vérifier au moins deux Security Gates effectifs (cible cinq) et au moins cinq scénarios complets (cible six).
+- [x] S05 : XML avant 22 tests/1 échec et après 21/0 vérifiés ; codes Maven déclarés par le mainteneur, logs de ce scénario manquants.
+- [x] S06 : original vérifié, copie et mauvais commit refusés, original revérifié ; attestations réelles.
+- [x] Rédiger les sept sections des six fiches ; documenter les preuves manquantes et limites dans Validation_Finale.md.
+- [x] Vérifier au moins deux gates et cinq scénarios étayés ; S01 avant reste à corroborer pour disposer de six dossiers entièrement prouvés.
 
 **Validation :** résultats observés, rapports et comparaisons avant/après reproductibles. Aucun défaut volontaire ni secret réel dans main ou les livrables.
 
@@ -663,8 +621,8 @@ Chaque membre exécute ses scénarios dès que les outils concernés sont prêts
 
 **30 décembre au soir — MVP prêt**
 
-- [ ] Exécuter la CI et la release finales sur main ; relever commit, URL des runs, versions, digests et résultats.
-- [ ] Vérifier l'ensemble des exigences officielles (section 11) et les livrables.
+- [x] Vérifier via API CI 52847950294 et release 52847961007 au commit complet 9caedb22c9cc475d2ac7048cd07dc250341f94db ; index et liens conservés.
+- [x] Consolider la matrice des exigences et l’état des livrables ; réserves explicites dans Validation_Finale.md.
 - [ ] Corriger en priorité les manques P0 ; compléter les rapports et README, commandes reproductibles et limitations.
 - [ ] Finaliser le rapport technique et répéter la démonstration à deux.
 
@@ -690,14 +648,14 @@ Ne pas supprimer une exigence obligatoire sous prétexte de retard ; signaler ho
 ### 10.1 Livrables attendus (section 14 du cahier des charges)
 
 - [ ] Dépôt : code source, tests, Dockerfile, workflows, configurations des outils, documentation et scripts de reproduction.
-- [ ] README clair : prérequis, versions, installation, lancement local/Docker, endpoints, tests, analyses et explication du pipeline.
-- [ ] Rapport SAST.
-- [ ] Rapport secret scanning sans divulgation des valeurs.
-- [ ] Rapport dépendances et matrice de priorisation CVE.
-- [x] Rapports Docker locaux (configuration, image, avant/après), empreintes et fiche S04 ; archivage GitHub à confirmer.
-- [ ] SBOM CycloneDX et analyse associée.
-- [ ] Preuve de génération/vérification de provenance et refus d'une copie modifiée.
-- [ ] Résultats Security Gates, preuves avant/après et fiches scénarios.
+- [x] README clair : prérequis, versions, installation, lancement local/Docker, endpoints, tests, analyses et explication du pipeline.
+- [x] Rapport SAST.
+- [x] Rapport secret scanning sans divulgation des valeurs.
+- [x] Rapport dépendances et matrice de priorisation CVE.
+- [x] Rapports Docker locaux, empreintes 8/8 vérifiées et fiche S04 ; checks Docker finaux réussis.
+- [x] SBOM CycloneDX et analyse associée.
+- [x] Preuve de génération/vérification de provenance et refus d'une copie modifiée.
+- [x] Résultats gates et six fiches à sept sections consolidés ; réserves de preuves conservées, notamment S01 avant.
 - [ ] Rapport technique final.
 - [ ] Soutenance/démonstration prête pour les deux membres.
 
@@ -737,31 +695,31 @@ Les 17 exigences minimales officielles sont prévues dans la conception. Les cas
 
 | Exigence minimale — §13, p. 14 | Phase | Validation |
 |---|---|---|
-| Application fonctionnelle | 2 | [ ] CRUD testé |
-| API REST | 2 | [ ] Endpoints fonctionnels |
-| Dépôt GitHub | 1 | [ ] Accessible, code présent |
-| Tests automatisés | 2–3 | [ ] ≥ 3 tests et preuve CI |
-| Construction Maven | 2–3 | [ ] Build JAR |
-| Dockerfile | 5 | [ ] Image construite et exécutable |
-| Modélisation des menaces | 1 | [ ] DFD, actifs, frontières, surfaces, matrice, contrôles |
-| CI/CD GitHub Actions | 3,6 | [ ] Logs, workflows et durcissement |
-| SAST Semgrep | 3,7 | [ ] Scan et correction |
-| Secrets Gitleaks | 3,7 | [ ] Historique, secret fictif et correction |
-| SCA Trivy | 4,7 | [ ] CVE et matrice de priorisation |
-| Scan image Docker | 5,7 | [ ] OS et dépendances, avant/après |
-| SBOM CycloneDX | 4–6 | [ ] Syft, analyse, archivage |
-| Provenance d'au moins un artefact | 6,7 | [ ] Attestation/vérification ou alternative justifiée |
-| Au moins deux Security Gates | 3–7 | [ ] Blocage réel et retour à PASS |
-| Au moins cinq scénarios | 7 | [ ] Fiches et preuves |
-| Comparaison avant/après | 7 | [ ] Résultats réels documentés |
+| Application fonctionnelle | 2 | [x] CRUD testé |
+| API REST | 2 | [x] Endpoints fonctionnels |
+| Dépôt GitHub | 1 | [x] Accessible, code présent |
+| Tests automatisés | 2–3 | [x] ≥ 3 tests et preuve CI |
+| Construction Maven | 2–3 | [x] Build JAR |
+| Dockerfile | 5 | [x] Image construite et exécutable |
+| Modélisation des menaces | 1 | [x] Document technique complet ; approbation humaine à confirmer |
+| CI/CD GitHub Actions | 3,6 | [x] Logs, workflows et durcissement |
+| SAST Semgrep | 3,7 | [ ] Scan après prouvé ; rapport expérimental avant manquant |
+| Secrets Gitleaks | 3,7 | [x] Historique, secret fictif et correction |
+| SCA Trivy | 4,7 | [x] CVE et matrice de priorisation |
+| Scan image Docker | 5,7 | [x] OS et dépendances, avant/après |
+| SBOM CycloneDX | 4–6 | [x] Syft, analyse, archivage |
+| Provenance d'au moins un artefact | 6,7 | [x] Attestation/vérification ou alternative justifiée |
+| Au moins deux Security Gates | 3–7 | [x] Blocage réel et retour à PASS |
+| Au moins cinq scénarios | 7 | [x] Fiches et preuves |
+| Comparaison avant/après | 7 | [x] Résultats réels documentés |
 
 ### Détails complémentaires à ne pas oublier
 
 - [ ] §3 (p.3–4) : installation documentée, compilation et exécution vérifiées.
-- [ ] §4 (p.4–5) : les huit composants de la chaîne sont couverts par le Threat Modeling.
+- [x] §4 (p.4–5) : les huit composants couverts par Threat_Modeling.md ; cotations et états de contrôle explicités.
 - [ ] §5 (p.5–7) : permissions token, événements PR, origine/référence des actions, protection des branches, logs.
 - [ ] §6–7 (p.7–8) : installation locale des outils, faux positifs, scans, branche de lab, correction et nouvelle détection.
-- [ ] §8 (p.8–9) : dépendances directes/transitives, conditions d'exploitation, classification, mise à jour et nouveaux tests.
+- [x] §8 (p.8–9) : inventaires avant/après et matrice S03 qualifiés avec sources Apache/CISA ; retrait du Core inutile ; usage effectif non démontré et EPSS inconnu explicités.
 - [ ] §9 (p.10) : Syft, CycloneDX, vulnérabilités du SBOM, archivage et distinction des trois types de preuves.
 - [ ] §10 (p.10–11) : configurations Docker et scans avant/après, non-root, fonctionnement et identification des versions/images.
 - [ ] §11 (p.11–12) : attestation GitHub et CLI, dépôt/workflow/identité, copie altérée, rôles Sigstore/Cosign/SLSA ; alternative justifiée si indisponible.

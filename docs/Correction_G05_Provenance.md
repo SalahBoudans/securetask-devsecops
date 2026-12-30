@@ -81,8 +81,9 @@ ont aussi des messages explicites. Aucune chaîne brute issue de stderr, aucun
 certificat arbitraire ni exception contenant des données n'est recopié dans CI.
 
 Les nouveaux tests vérifient l'exclusivité des options d'identité, les diagnostics
-et l'absence de fuite de texte arbitraire, la CLI manquante La commande corrigée a également
-été exécutée contre les attestations réelles, en dehors des tests simulés. Le contrôle de timeout est adapté
+et l'absence de fuite de texte arbitraire, ainsi que le cas d'une CLI manquante.
+La commande corrigée a également été exécutée contre les attestations réelles,
+en dehors des tests simulés. Le contrôle de timeout est adapté
 au diagnostic explicite. Les contrôles préexistants de commit, SAN exact,
 issuer, prédicat, source main, runner, sujet et intégrité restent testés.
 
@@ -141,3 +142,8 @@ Le SHA-256 du JAR original reste identique après ces essais. Aucune copie alté
 n'a été publiée. G02 a été relancé : fichiers et historique PASS, zéro détection,
 rapport normalisé validé. Les fixtures des tests unitaires restent simulées ;
 les résultats cryptographiques ci-dessus proviennent des commandes CLI réelles.
+
+
+État ultérieur : la [validation finale](Validation_Finale.md) confirme le succès
+réel du run corrigé `52847961007` sur main au commit `9caedb2`, avec publication
+skipped. Le diagnostic ci-dessus conserve les résultats de l'incident historique.
