@@ -103,9 +103,12 @@ prouvent pas l'absence de vulnérabilité sur toutes les API Jakarta/Spring Boot
 ## Gitleaks et périmètre de G02
 
 La configuration [`gitleaks.toml`](../security/gitleaks/gitleaks.toml) étend les
-règles embarquées de **8.30.1** (`useDefault = true`). Aucun filtre global, baseline,
-allowlist projet ou désactivation de règle n'est ajouté. Les exclusions natives
-des règles amont restent celles de cette version.
+règles embarquées de **8.30.1** (`useDefault = true`). Aucun filtre global,
+baseline ou désactivation de règle n'est ajouté. Une exception limitée à une
+empreinte publique exacte et au chemin exact du document de provenance est
+configurée pour `generic-api-key`, avec condition AND ; voir
+[le diagnostic et les validations](Correction_G02_Provenance.md). Les autres
+exclusions natives des règles amont restent celles de cette version.
 
 Deux scans sont toujours tentés :
 

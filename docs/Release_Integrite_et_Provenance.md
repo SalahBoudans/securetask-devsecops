@@ -191,7 +191,7 @@ l'identité du certificat, les transferts et la disponibilité du service Sigsto
 - `actionlint 1.7.12 .github/workflows/ci.yml .github/workflows/release.yml` :
   code 0, aucun diagnostic. L'exécutable temporaire provient de la
   [release officielle](https://github.com/rhysd/actionlint/releases/tag/v1.7.12) ;
-  SHA-256 de l'archive linux/amd64 vérifié contre le champ `digest` de l'API :
+  Empreinte SHA-256 publique de l'archive linux/amd64, vérifiée dans les métadonnées officielles :
   `8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8`.
   Deux téléchargements partiels ont expiré ; la reprise a terminé et aucune
   archive incomplète n'a été exécutée. Aucun outil n'est ajouté au dépôt.
