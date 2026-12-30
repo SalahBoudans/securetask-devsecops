@@ -135,8 +135,7 @@ class ReleaseTests(unittest.TestCase):
 
     def test_exact_independent_cli_policy(self):
         args = release.verification_command(Path("example.jar"), COMMIT)
-        for flag, expected in {"--repo": release.REPOSITORY, "--signer-repo": release.REPOSITORY,
-                              "--signer-workflow": release.WORKFLOW,
+        for flag, expected in {"--repo": release.REPOSITORY,
                               "--cert-identity": "https://github.com/" + release.WORKFLOW + "@refs/heads/main",
                               "--source-ref": "refs/heads/main", "--source-digest": COMMIT,
                               "--signer-digest": COMMIT, "--cert-oidc-issuer": release.ISSUER,
@@ -178,6 +177,33 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaises(OSError):
             self.prepare()
 
+    def test_identity_flags_are_mutually_exclusive(self):
+        args = release.verification_command(Path("example.jar"), COMMIT)
+        identity_flags = {"--cert-identity", "--cert-identity-regex",
+                          "--signer-repo", "--signer-workflow"}
+        self.assertEqual({"--cert-identity"}, identity_flags.intersection(args))
+
+    def test_missing_cli_is_an_explicit_fail_closed_error(self):
+        self.prepare()
+        with patch("release.subprocess.run", side_effect=FileNotFoundError("private path")):
+            with self.assertRaisesRegex(release.ReleaseError, "executable unavailable"):
+                release.verify_file(self.directory / release.JAR, COMMIT)
+
+    def test_cli_failure_diagnostics_are_fixed_and_redacted(self):
+        cases = [
+            ("flags in the group [cert-identity signer-repo] none of the others can be", "incompatible CLI"),
+            ("unknown flag: --source-digest", "CLI version"),
+            ("no valid Sigstore verifiers could be initialized", "trust initialization"),
+            ("HTTP 403", "permission denied"),
+            ("no attestations found", "not found"),
+            ("untrusted arbitrary output", "policy verification refused"),
+        ]
+        for text, expected in cases:
+            with self.subTest(expected=expected):
+                message = release.verification_failure(text + " PRIVATE_SENTINEL")
+                self.assertIn(expected, message)
+                self.assertNotIn("PRIVATE_SENTINEL", message)
+
     def test_wrong_commit_metadata_blocks(self):
         digest = self.prepare()
         with self.assertRaises(ValueError):
@@ -186,7 +212,7 @@ class ReleaseTests(unittest.TestCase):
     def test_tool_timeout_blocks(self):
         self.prepare()
         with patch("release.subprocess.run", side_effect=subprocess.TimeoutExpired("gh", 180)):
-            with self.assertRaises(subprocess.TimeoutExpired):
+            with self.assertRaisesRegex(release.ReleaseError, "timed out"):
                 release.verify_file(self.directory / release.JAR, COMMIT)
 
     def test_cli_error_never_prints_tool_output(self):
