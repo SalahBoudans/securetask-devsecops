@@ -1,0 +1,52 @@
+{
+  "purpose": "Documentary analysis only; original scanner reports and gate policies unchanged",
+  "consulted_on": "2026-12-30",
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/cisagov/kev-data/main/known_exploited_vulnerabilities.json",
+      "sha256": "5366a7d791b71dcb12d9b89432ff4c618ac70158e6c0521bcdf8cdcc527aa6fe",
+      "catalogVersion": "2026.12.30",
+      "dateReleased": "2026-12-30T15:51:05.4745Z"
+    },
+    {
+      "url": "https://logging.apache.org/security.html",
+      "sha256": "a5d4c7d73df97da272dbace268f7602fbda2c6960256126f558d07789fa8e3f6"
+    }
+  ],
+  "kev": {
+    "CVE-2021-44228": {
+      "listed": true,
+      "dateAdded": "2021-12-10"
+    },
+    "CVE-2021-44832": {
+      "listed": false,
+      "dateAdded": null
+    },
+    "CVE-2021-45046": {
+      "listed": true,
+      "dateAdded": "2023-05-01"
+    },
+    "CVE-2021-45105": {
+      "listed": false,
+      "dateAdded": null
+    },
+    "CVE-2025-68161": {
+      "listed": false,
+      "dateAdded": null
+    },
+    "CVE-2026-34477": {
+      "listed": false,
+      "dateAdded": null
+    },
+    "CVE-2026-34479": {
+      "listed": false,
+      "dateAdded": null
+    },
+    "CVE-2026-34480": {
+      "listed": false,
+      "dateAdded": null
+    }
+  },
+  "epss": null,
+  "reachability": "No runtime trace available; exploitability of SecureTask not demonstrated"
+}
